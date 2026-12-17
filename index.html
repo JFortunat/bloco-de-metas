@@ -124,12 +124,29 @@ ul{list-style:none;margin:0;padding:0}
 h2{font:800 15px Nunito,sans-serif;color:var(--red);margin:0 0 6px}
 #pendBox{border:2px dashed var(--red);border-radius:14px;padding:10px 12px;margin-bottom:16px;background:var(--card)}
 .pitem{padding:4px 0 10px;border-bottom:1px solid var(--line)}.pitem:last-child{border:0;padding-bottom:2px}
-.pitem .row{min-height:36px}
+.pitem .row{min-height:36px;flex-wrap:wrap;gap:2px 10px}.pitem .row .t{flex-basis:60%}.pitem .tag{white-space:normal}
 .pacts{display:flex;flex-wrap:wrap;gap:8px}.pacts .btn{min-height:40px;font-size:14px}
 .cnt{color:var(--ok);font-weight:800}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:4px;vertical-align:middle}
 #foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:18px}
-#status{font-size:13px;color:var(--mut)}
+.top{flex-wrap:nowrap}
+.menubtn{flex:none;position:relative;width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--padink);display:grid;place-items:center;cursor:pointer}
+.menubtn:hover,.menubtn[aria-expanded=true]{background:#0000001a}
+.menubtn.warn::after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--red);border:2px solid var(--pad)}
+#appMenu{position:fixed;z-index:55;top:calc(64px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:min(300px,calc(100% - 24px));background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 14px 40px #0006;padding:8px;display:grid;gap:2px}
+#appMenu button{text-align:left;border:0;background:none;color:var(--ink);font:700 15px Nunito,sans-serif;min-height:46px;padding:0 12px;border-radius:10px;cursor:pointer}
+#appMenu button:hover{background:var(--line)}
+#syncInfo{margin:6px 12px 8px;font-size:13px;color:var(--mut);font-weight:600}
+#syncInfo.err{color:var(--red)}
+.toggles{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tgl{display:inline-flex;align-items:center;gap:6px;font:700 14px Nunito,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--mut);background:transparent;color:var(--ink);cursor:pointer}
+.tgl[aria-pressed=true]{background:var(--rec);border-color:var(--rec);color:#fff}
+#tShare[aria-pressed=true]{background:#9b5de5;border-color:#9b5de5}
+#shareOpts{margin-top:12px;padding-top:12px;border-top:1.5px dashed var(--line);display:grid;gap:8px}
+#shareOpts .lbl{font-weight:700;font-size:14px}
+#shareOpts .tag{white-space:normal}
+#sPeople button[aria-pressed=true]{background:#9b5de5;border-color:#9b5de5;color:#fff}
+.shr{display:inline-flex;align-items:center;gap:3px;color:#9b5de5;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -144,7 +161,12 @@ h2{font:800 15px Nunito,sans-serif;color:var(--red);margin:0 0 6px}
 </form>
 </section>
 <header><div class="wrap">
-<div class="top"><h1 id="who">Bloco de metas</h1></div>
+<div class="top"><h1 id="who">Bloco de metas</h1><button type="button" class="menubtn" id="menuBtn" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="appMenu"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+<div id="appMenu" hidden>
+<p id="syncInfo">Carregando…</p>
+<button type="button" id="syncNow">Atualizar agora</button>
+<button type="button" id="logout">Sair deste aparelho (trocar de pessoa)</button>
+</div>
 <p id="sub">Metas do dia, da semana, do mês e do ano.</p>
 <nav role="tablist" id="tabs"></nav>
 </div></header>
@@ -155,7 +177,6 @@ h2{font:800 15px Nunito,sans-serif;color:var(--red);margin:0 0 6px}
 <button type="button" data-m="simple"><span><b>Meta simples</b><small>Uma tarefa para marcar</small></span><span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span></button>
 <button type="button" data-m="multi"><span><b>Meta com etapas</b><small>Vários itens para marcar</small></span><span class="mi multi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h9M4 12h9M4 18h6M18 13v8M14 17h8"/></svg></span></button>
 <button type="button" data-m="qty"><span><b>Meta com quantidade</b><small>Ex.: juntar R$ 10.000, ler 5 livros</small></span><span class="mi qty"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 20V14M12 20V9M19 20V4"/></svg></span></button>
-<button type="button" data-m="rec"><span><b>Meta frequente</b><small>Repete nos dias escolhidos</small></span><span class="mi rec"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span></button>
 </div>
 </div>
 <div id="veil" hidden></div>
@@ -163,18 +184,24 @@ h2{font:800 15px Nunito,sans-serif;color:var(--red);margin:0 0 6px}
 <form id="add" hidden novalidate>
 <div class="row"><span class="ck ghost" id="mainMark"></span><input type="text" id="newText" placeholder="Nova meta…" aria-label="Nova meta" autocomplete="off"></div>
 <ul id="newSubs" class="subs"></ul>
-<button type="button" class="addsub" id="recSubBtn" hidden>+ Submetas</button>
+<div id="qtyOpts" class="opt" hidden>Chegar a <input type="text" id="qTarget" inputmode="decimal" placeholder="10000" aria-label="Quantidade a alcançar" autocomplete="off"> <input type="text" id="qUnit" placeholder="reais, livros…" aria-label="Unidade" autocomplete="off"></div>
+<div class="toggles">
+<button type="button" class="tgl" id="tRep" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg> Repetir</button>
+<button type="button" class="tgl" id="tShare" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.4 0 4.2 1.6 4.6 4.5"/></svg> Conjunta</button>
+</div>
+<div id="shareOpts" hidden><span class="lbl">Dividir com:</span><div class="chips" id="sPeople"></div><span class="tag">Ela aparece para vocês dois. O que um marcar aparece para o outro.</span></div>
 <div id="recOpts" hidden>
 <div class="seg" id="recType">
 <button type="button" data-r="week">Dias da semana</button>
 <button type="button" data-r="month">Dias do mês</button>
+<button type="button" data-r="weekly">Toda semana</button>
+<button type="button" data-r="monthly">Todo mês</button>
 <button type="button" data-r="range">Período</button>
 </div>
 <div class="chips" id="rWeek"></div>
 <div class="opt" id="rMonth">Do dia <input type="number" id="mFrom" min="1" max="31" value="1" aria-label="Dia inicial"> ao dia <input type="number" id="mTo" min="1" max="31" value="15" aria-label="Dia final"> de cada mês</div>
 <div class="opt" id="rRange">De <input type="date" id="dFrom" aria-label="Data inicial"> até <input type="date" id="dTo" aria-label="Data final"></div>
 </div>
-<div id="qtyOpts" class="opt" hidden>Chegar a <input type="text" id="qTarget" inputmode="decimal" placeholder="10000" aria-label="Quantidade a alcançar" autocomplete="off"> <input type="text" id="qUnit" placeholder="reais, livros…" aria-label="Unidade" autocomplete="off"></div>
 <div id="dueOpts">
 <div class="seg" id="dueChips">
 <button type="button" data-q="dia">Hoje</button>
@@ -193,9 +220,7 @@ h2{font:800 15px Nunito,sans-serif;color:var(--red);margin:0 0 6px}
 <ul id="list"></ul>
 <div id="foot">
 <button class="btn alt" id="clear" type="button">Limpar concluídas</button>
-<span id="status">Carregando…</span>
 </div>
-<div class="acts"><button class="linkbtn" id="logout" type="button">Sair deste aparelho (trocar de pessoa)</button></div>
 </div></main>
 <script src="config.js"></script>
 <script>
@@ -267,6 +292,7 @@ const mk=(text,due,multi,subs)=>{const g={id:uid(),text,multi,done:false,subs,cr
 // metas frequentes: aparece hoje?
 function matches(g,date=new Date()){
   const r=g.rule||{};
+  if(r.type==='weekly'||r.type==='monthly')return true;
   if(r.type==='week')return (r.days||[]).includes(date.getDay());
   if(r.type==='month'){const d=date.getDate(),last=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();return d>=r.from&&d<=Math.min(r.to,last)||(r.to>last&&d===last&&r.from<=last)}
   if(r.type==='range'){const s=ds(date);return s>=r.from&&s<=r.to}
@@ -276,13 +302,19 @@ function ruleText(r){
   if(r.type==='week'){const d=r.days||[];if(d.length===7)return 'Todos os dias';if(d.length===5&&[1,2,3,4,5].every(x=>d.includes(x)))return 'Segunda a sexta';if(d.length===2&&d.includes(0)&&d.includes(6))return 'Fins de semana';return 'Toda '+WD.filter(w=>d.includes(w.d)).map(w=>w.n.toLowerCase()).join(', ')}
   if(r.type==='month')return r.from===r.to?`Todo dia ${r.from} do mês`:`Do dia ${r.from} ao ${r.to} de cada mês`;
   if(r.type==='range')return `De ${br(r.from)} a ${br(r.to)}`;
+  if(r.type==='weekly')return 'Toda semana';
+  if(r.type==='monthly')return 'Todo mês';
   return '';
 }
-// visão do dia: para frequentes, o "feito" vem do registro da data
-function view(g,date=today()){
+// metas que se repetem: o "feito" de cada dia/semana/mês fica em g.log[chave do período]
+const recPeriod=g=>{const t=(g.rule||{}).type;return t==='weekly'?'semana':t==='monthly'?'mes':'dia'};
+const logKey=(g,d=new Date())=>pkey(recPeriod(g),d);
+function view(g,key=logKey(g)){
   if(!isRec(g))return g;
-  const l=(g.log||{})[date];
-  return{...g,done:g.multi?false:l===true,subs:g.subs.map(s=>({...s,done:!!(l&&typeof l==='object'&&l[s.id])}))};
+  const l=(g.log||{})[key];
+  const v={...g,done:g.multi?false:l===true,subs:g.subs.map(s=>({...s,done:!!(l&&typeof l==='object'&&l[s.id])}))};
+  if(g.qty)v.qty={...g.qty,entries:(g.qty.entries||[]).filter(e=>logKey(g,parse(e.at))===key)};
+  return v;
 }
 // metas com quantidade: g.qty={target,unit,entries:[{id,v,note,at}]}
 const qSum=g=>(g.qty.entries||[]).reduce((a,e)=>a+(+e.v||0),0);
@@ -302,28 +334,35 @@ function tabList(k){
   const all=vals();
   if(k==='freq')return all.filter(isRec);
   const mine=all.filter(g=>live(g)&&bucket(dueOf(g))===k);
-  if(k==='dia')return mine.concat(all.filter(g=>isRec(g)&&matches(g)&&ds(new Date(g.created))<=today())).map(g=>view(g));
-  return mine;
+  return mine.concat(all.filter(g=>isRec(g)&&recPeriod(g)===k&&matches(g)&&ds(new Date(g.created))<=today()).map(g=>view(g)));
 }
 const laterList=()=>vals().filter(g=>live(g)&&bucket(dueOf(g))==='futuro');
-// passaram do prazo sem concluir + frequentes perdidas ontem
+// passaram do prazo sem concluir + repetidas que ficaram sem fazer no período anterior
 function lateList(){
   const all=vals(),T=today();
   const old=all.filter(g=>live(g)&&dueOf(g)<T&&!isDone(g)).map(g=>({g,v:g,label:'venceu '+dayTxt(dueOf(g))}));
-  const y=yesterday(),yd=parse(y);
-  all.filter(g=>isRec(g)&&matches(g,yd)&&ds(new Date(g.created))<=y).forEach(g=>{
-    const l=(g.log||{})[y];if(l==='skip'||l==='moved')return;
-    const v=view(g,y);if(!isDone(v))old.push({g,v,label:'frequente, de ontem',rec:y});
+  const now=new Date();
+  all.filter(isRec).forEach(g=>{
+    const p=recPeriod(g);
+    const pd=p==='dia'?addDays(now,-1):p==='semana'?addDays(now,-7):new Date(now.getFullYear(),now.getMonth()-1,1);
+    const k=pkey(p,pd),end=p==='dia'?ds(pd):p==='semana'?ds(addDays(parse(k),6)):endOf('mes',pd);
+    if(ds(new Date(g.created))>end||(p==='dia'&&!matches(g,pd)))return;
+    const l=(g.log||{})[k];if(l==='skip'||l==='moved')return;
+    const v=view(g,k);if(!isDone(v))old.push({g,v,label:p==='dia'?'repetida, de ontem':p==='semana'?'repetida, da semana passada':'repetida, do mês passado',rec:k});
   });
   return old.sort((a,b)=>a.g.created-b.g.created);
 }
 const byDue=(a,b)=>(isRec(a)-isRec(b))||(isRec(a)?0:dueOf(a).localeCompare(dueOf(b)))||a.created-b.created;
-// contagem das frequentes: dias programados desde a criação e quantos foram concluídos
+// contagem das repetidas: vezes programadas desde a criação e quantas foram concluídas
 function stats(g){
-  let n=0,ok=0;const T=today();
-  for(let d=new Date(new Date(g.created).setHours(0,0,0,0));ds(d)<=T;d=addDays(d,1)){
-    if(!matches(g,d))continue;const k=ds(d),v=view(g,k),done=isDone(v);
-    if(k===T&&!done)continue;n++;if(done)ok++;
+  let n=0,ok=0;const p=recPeriod(g),cur=logKey(g);
+  let d=new Date(new Date(g.created).setHours(0,0,0,0));
+  if(p==='semana')d=parse(pkey('semana',d));if(p==='mes')d=new Date(d.getFullYear(),d.getMonth(),1);
+  const step=x=>p==='dia'?addDays(x,1):p==='semana'?addDays(x,7):new Date(x.getFullYear(),x.getMonth()+1,1);
+  for(;pkey(p,d)<=cur;d=step(d)){
+    if(p==='dia'&&!matches(g,d))continue;
+    const k=pkey(p,d),done=isDone(view(g,k));
+    if(k===cur&&!done)continue;n++;if(done)ok++;
   }
   return{n,ok};
 }
@@ -331,7 +370,7 @@ function stats(g){
 function sub(){
   const d=new Date();
   const day=d.getDay()||7,mon=new Date(d);mon.setDate(d.getDate()-day+1);const sun=new Date(mon);sun.setDate(mon.getDate()+6);
-  return{dia:`Hoje, ${d.getDate()} de ${MES[d.getMonth()]}`,semana:`Semana de ${mon.getDate()}/${mon.getMonth()+1} a ${sun.getDate()}/${sun.getMonth()+1}`,mes:`${MES[d.getMonth()][0].toUpperCase()+MES[d.getMonth()].slice(1)} de ${d.getFullYear()}`,ano:`Ano de ${d.getFullYear()}`,freq:'Metas que se repetem. Elas aparecem na aba Dia nos dias escolhidos.'}[tab];
+  return{dia:`Hoje, ${d.getDate()} de ${MES[d.getMonth()]}`,semana:`Semana de ${mon.getDate()}/${mon.getMonth()+1} a ${sun.getDate()}/${sun.getMonth()+1}`,mes:`${MES[d.getMonth()][0].toUpperCase()+MES[d.getMonth()].slice(1)} de ${d.getFullYear()}`,ano:`Ano de ${d.getFullYear()}`,freq:'Metas que se repetem. Elas aparecem na aba Dia, Semana ou Mês, conforme a repetição.'}[tab];
 }
 
 function textCell(id,text,label){
@@ -339,12 +378,12 @@ function textCell(id,text,label){
 }
 function goalHtml(g,manage){
   const d=!manage&&isDone(g),sd=g.subs.filter(s=>s.done).length;
-  const mark=manage?`<span class="ico" title="Meta frequente">${REC_ICO}</span>`:`<input type="checkbox" class="ck" data-a="toggle" ${d?'checked':''} ${g.multi?'disabled title="Marque os itens abaixo"':g.qty?'disabled title="Conclui sozinha quando chegar ao total"':''} aria-label="Concluir meta">`;
+  const mark=manage?`<span class="ico" title="Meta que se repete">${REC_ICO}</span>`:`<input type="checkbox" class="ck" data-a="toggle" ${d?'checked':''} ${g.multi?'disabled title="Marque os itens abaixo"':g.qty?'disabled title="Conclui sozinha quando chegar ao total"':''} aria-label="Concluir meta">`;
   const st=manage&&stats(g);
   const due=!manage&&!isRec(g)?dueOf(g):null;
   const dueTag=!due?'':editingDue===g.id?`<input type="date" class="edit due" data-a="dueSet" value="${due}" min="${today()}" aria-label="Novo prazo">`:`<button type="button" class="tag due" data-a="due" title="Mudar o prazo">${due===today()?'para hoje':'até '+dayTxt(due)}</button>`;
-  const tag=manage?`<span class="tag rec">${esc(ruleText(g.rule))}${matches(g)?' · hoje':''}<br><b class="cnt">Concluída ${st.ok} de ${st.n} ${st.n===1?'vez':'vezes'}${st.n?` (${Math.round(st.ok/st.n*100)}%)`:''}</b></span>`:(g.multi?`<span class="tag">${sd}/${g.subs.length}</span>`:'')+dueTag+(isRec(g)?`<span class="ico" title="${esc(ruleText(g.rule))}">${REC_ICO}</span>`:'');
-  const showSubs=g.multi||manage;
+  const tag=manage?`<span class="tag rec">${esc(ruleText(g.rule))}${matches(g)?' · hoje':''}<br><b class="cnt">Concluída ${st.ok} de ${st.n} ${st.n===1?'vez':'vezes'}${st.n?` (${Math.round(st.ok/st.n*100)}%)`:''}</b></span>`:(g.multi?`<span class="tag">${sd}/${g.subs.length}</span>`:'')+dueTag+shareTag(g)+(isRec(g)?`<span class="ico" title="${esc(ruleText(g.rule))}">${REC_ICO}</span>`:'');
+  const showSubs=g.multi||(manage&&!g.qty);
   return `<li class="goal${d?' done':''}" data-id="${g.id}">
 <div class="row">${mark}${textCell(g.id,g.text,'meta')}${tag}<button class="x" data-a="del" aria-label="Apagar meta">×</button></div>
 ${showSubs?`<ul class="subs">${g.subs.map(s=>`<li class="sub${!manage&&s.done?' done':''}" data-s="${s.id}"><div class="row">${manage?'<span class="ico">•</span>':`<input type="checkbox" class="ck" data-a="subToggle" ${s.done?'checked':''} aria-label="Concluir item">`}${textCell(s.id,s.text,'item')}<button class="x" data-a="subDel" aria-label="Apagar item">×</button></div></li>`).join('')}
@@ -375,9 +414,9 @@ function render(){
   const pend=lateList();$('pendBox').hidden=!pend.length;
   const T=today(),tm=ds(addDays(new Date(),1)),wk=endOf('semana');
   $('pend').innerHTML=pend.map(({g,v,label,rec})=>{const sd=v.subs.filter(s=>s.done).length;return `<li class="pitem" data-id="${g.id}"${rec?` data-rec="${rec}"`:''}>
-<div class="row"><span class="t">${esc(g.text)}</span><span class="tag">${esc(label)}${g.multi?` · ${sd}/${v.subs.length}`:''}${g.qty?' · '+qTag(g):''}</span></div>
+<div class="row"><span class="t">${esc(g.text)}</span><span class="tag">${esc(label)}${g.multi?` · ${sd}/${v.subs.length}`:''}${g.qty?' · '+qTag(v):''}</span></div>
 <div class="pacts"><span class="lbl">Renovar até:</span><button class="btn" data-a="renew" data-d="${T}">Hoje</button><button class="btn alt" data-a="renew" data-d="${tm}">Amanhã</button>${wk>tm?`<button class="btn alt" data-a="renew" data-d="${wk}">Fim da semana</button>`:''}<span class="opt"><input type="date" min="${T}" aria-label="Outra data"><button class="btn alt" data-a="renewPick">OK</button></span><button class="linkbtn" data-a="drop">Descartar</button></div></li>`}).join('');
-  const empty=manage?'Nenhuma meta frequente ainda. Toque no + e escolha &quot;Meta frequente&quot;.':'Nenhuma meta aqui ainda. Toque no + para criar a primeira.';
+  const empty=manage?'Nenhuma meta que se repete ainda. Ao criar uma meta, ative &quot;Repetir&quot;.':'Nenhuma meta aqui ainda. Toque no + para criar a primeira.';
   const later=tab==='ano'?laterList().sort(byDue):[];
   $('list').innerHTML=(list.length?list.map(g=>goalHtml(g,manage)).join(''):`<li class="empty">${empty}</li>`)
     +(later.length?`<li class="sech"><h2>Depois deste ano</h2></li>`+later.map(g=>goalHtml(g,false)).join(''):'');
@@ -388,26 +427,26 @@ function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTime
 
 
 // --- caixa de criação ---
-function subRow(v=''){const li=document.createElement('li');li.className='sub';li.innerHTML='<div class="row"><span class="ck ghost"></span><input type="text" placeholder="Submeta…" aria-label="Submeta" autocomplete="off"><button class="x" type="button" data-a="rmNew" aria-label="Remover submeta">×</button></div>';li.querySelector('input').value=v;$('newSubs').append(li);$('recSubBtn').hidden=true;return li.querySelector('input')}
+let rep=false,shareSel=new Set();
+function subRow(v=''){const li=document.createElement('li');li.className='sub';li.innerHTML='<div class="row"><span class="ck ghost"></span><input type="text" placeholder="Submeta…" aria-label="Submeta" autocomplete="off"><button class="x" type="button" data-a="rmNew" aria-label="Remover submeta">×</button></div>';li.querySelector('input').value=v;$('newSubs').append(li);return li.querySelector('input')}
 function hint(t,err){$('hint').textContent=t;$('hint').className=err?'err':''}
 function setRType(t){rType=t;$('recType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===t));$('rWeek').hidden=t!=='week';$('rMonth').hidden=t!=='month';$('rRange').hidden=t!=='range'}
 function drawDays(){$('rWeek').innerHTML=WD.map(w=>`<button type="button" data-d="${w.d}" aria-pressed="${rDays.has(w.d)}">${w.n}</button>`).join('')}
+function setRep(on){rep=on;$('tRep').setAttribute('aria-pressed',on);$('recOpts').hidden=!on;$('dueOpts').hidden=on}
+function setShare(on){$('tShare').setAttribute('aria-pressed',on);$('shareOpts').hidden=!on;
+  if(on&&!shareSel.size){const o=others();if(o.length===1)shareSel.add(o[0].id)}
+  $('sPeople').innerHTML=others().map(p=>`<button type="button" data-p="${p.id}" aria-pressed="${shareSel.has(p.id)}">${esc(p.nome.split(' ')[0])}</button>`).join('')}
 function openComposer(m){
-  if(mode===m){closeComposer();return}
-  closeMenu();document.body.classList.add('composing');$('qtyOpts').hidden=m!=='qty';$('qTarget').value='';$('qUnit').value='';
+  closeMenu();document.body.classList.add('composing');
   mode=m;$('add').hidden=false;$('veil').hidden=false;$('toast').hidden=true;$('newSubs').innerHTML='';
-  $('dueOpts').hidden=m==='rec';
-  if(m!=='rec'){$('dueDate').value=endOf(tab==='freq'?'dia':tab);$('dueDate').min=today();dueUI()}
-  $('newText').placeholder=m==='multi'?'Meta principal…':m==='rec'?'Meta frequente…':m==='qty'?'Ex.: Juntar dinheiro, Ler livros…':'Nova meta…';
-  $('mainMark').innerHTML=m==='rec'?REC_ICO:'';$('mainMark').className=m==='rec'?'ico':'ck ghost';
-  hint(m==='simple'?'Enter salva, Esc cancela':m==='qty'?'Depois você vai somando o que já fez.':m==='multi'?'Enter passa para a próxima submeta':'Escolha quando ela aparece');
-  $('recOpts').hidden=m!=='rec';$('recSubBtn').hidden=m!=='rec';
+  $('qtyOpts').hidden=m!=='qty';$('qTarget').value='';$('qUnit').value='';
+  $('dueDate').value=endOf(['dia','semana','mes','ano'].includes(tab)?tab:'dia');$('dueDate').min=today();dueUI();
+  const t=new Date();rDays=new Set([t.getDay()]);drawDays();setRType(tab==='semana'?'weekly':tab==='mes'?'monthly':'week');
+  $('mFrom').value=1;$('mTo').value=15;$('dFrom').value=ds(t);$('dTo').value=ds(addDays(t,14));
+  setRep(tab==='freq');shareSel=new Set();setShare(false);$('tShare').hidden=!others().length;
+  $('newText').placeholder=m==='multi'?'Meta principal…':m==='qty'?'Ex.: Juntar dinheiro, Ler livros…':'Nova meta…';
+  hint(m==='simple'?'Enter salva, Esc cancela':m==='qty'?'Depois você vai somando o que já fez.':'Enter passa para a próxima submeta');
   if(m==='multi')subRow();
-  if(m==='rec'){
-    const t=new Date();rDays=new Set([t.getDay()]);drawDays();setRType('week');
-    $('mFrom').value=1;$('mTo').value=15;
-    const e=new Date();e.setDate(e.getDate()+14);$('dFrom').value=ds(t);$('dTo').value=ds(e);
-  }
   $('newText').focus();
 }
 function dueUI(){
@@ -417,56 +456,67 @@ function dueUI(){
 }
 $('dueChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('dueDate').value=endOf(b.dataset.q);dueUI()});
 $('dueDate').addEventListener('input',dueUI);$('dueDate').addEventListener('change',dueUI);
-$('veil').addEventListener('click',()=>{if(!$('addMenu').hidden)closeMenu();else closeComposer()});
+$('tRep').addEventListener('click',()=>setRep(!rep));
+$('tShare').addEventListener('click',()=>setShare($('shareOpts').hidden));
+$('sPeople').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const id=b.dataset.p;shareSel.has(id)?shareSel.delete(id):shareSel.add(id);b.setAttribute('aria-pressed',shareSel.has(id))});
+$('veil').addEventListener('click',()=>{if(!$('addMenu').hidden)closeMenu();else if(!$('appMenu').hidden)closeAppMenu();else closeComposer()});
 function closeComposer(){mode=null;document.body.classList.remove('composing');$('add').hidden=true;$('veil').hidden=true;$('newText').value='';$('newSubs').innerHTML=''}
 // botão único: abre o menu com os tipos de meta
 function closeMenu(){$('addMenu').hidden=true;$('addBtn').setAttribute('aria-expanded',false);if(mode===null)$('veil').hidden=true}
 $('addBtn').addEventListener('click',()=>{if(!$('addMenu').hidden)return closeMenu();$('addMenu').hidden=false;$('veil').hidden=false;$('addBtn').setAttribute('aria-expanded',true);$('addMenu').querySelector('button').focus()});
 $('addMenu').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)openComposer(b.dataset.m)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('addMenu').hidden){closeMenu();$('addBtn').focus()}});
+// menu do app (topo)
+function closeAppMenu(){$('appMenu').hidden=true;$('menuBtn').setAttribute('aria-expanded',false);if(mode===null&&$('addMenu').hidden)$('veil').hidden=true;const b=$('logout');delete b.dataset.sure;b.textContent='Sair deste aparelho (trocar de pessoa)'}
+$('menuBtn').addEventListener('click',()=>{if(!$('appMenu').hidden)return closeAppMenu();$('appMenu').hidden=false;$('veil').hidden=false;$('menuBtn').setAttribute('aria-expanded',true)});
+$('syncNow').addEventListener('click',()=>{status('Atualizando…');loadPeople();pull();flush()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('addMenu').hidden){closeMenu();$('addBtn').focus()}else if(!$('appMenu').hidden){closeAppMenu();$('menuBtn').focus()}});
 $('cancel').addEventListener('click',closeComposer);
-$('recSubBtn').addEventListener('click',()=>subRow().focus());
 $('recType').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRType(b.dataset.r)});
 $('rWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d;rDays.has(d)?rDays.delete(d):rDays.add(d);b.setAttribute('aria-pressed',rDays.has(d))});
 $('add').addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeComposer();return}
   if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
   const subs=[...$('newSubs').querySelectorAll('input')];
-  if(e.target===$('newText')){if(mode==='multi'||(mode==='rec'&&subs.length)){e.preventDefault();(subs[0]||subRow()).focus()}return}
+  if(e.target===$('newText')){if(mode==='multi'){e.preventDefault();(subs[0]||subRow()).focus()}return}
   const i=subs.indexOf(e.target);if(i<0)return;e.preventDefault();
   if(!e.target.value.trim()){$('add').requestSubmit();return}
   (subs[i+1]||subRow()).focus();
 });
-$('add').addEventListener('click',e=>{if(e.target.closest('[data-a=rmNew]')){e.target.closest('li').remove();if(!$('newSubs').children.length){if(mode==='multi')subRow().focus();else $('recSubBtn').hidden=false}}});
+$('add').addEventListener('click',e=>{if(e.target.closest('[data-a=rmNew]')){e.target.closest('li').remove();if(!$('newSubs').children.length)subRow().focus()}});
 function buildRule(){
+  if(rType==='weekly'||rType==='monthly')return{type:rType};
   if(rType==='week'){if(!rDays.size)return hint('Escolha pelo menos um dia da semana.',1);return{type:'week',days:[...rDays].sort()}}
   if(rType==='month'){const f=+$('mFrom').value,t=+$('mTo').value;if(!(f>=1&&f<=31&&t>=1&&t<=31))return hint('Use dias entre 1 e 31.',1);if(f>t)return hint('O dia inicial deve vir antes do final.',1);return{type:'month',from:f,to:t}}
   const f=$('dFrom').value,t=$('dTo').value;if(!f||!t)return hint('Preencha as duas datas.',1);if(f>t)return hint('A data inicial deve vir antes da final.',1);return{type:'range',from:f,to:t};
 }
 $('add').addEventListener('submit',e=>{
   e.preventDefault();const t=$('newText').value.trim();if(!t){$('newText').focus();return}
-  const subs=[...$('newSubs').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean).map(s=>({id:uid(),text:s,done:false}));
+  const subs=mode==='multi'?[...$('newSubs').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean).map(s=>({id:uid(),text:s,done:false})):[];
+  let qty=null;
+  if(mode==='qty'){const n=parseNum($('qTarget').value);if(!(n>0)){$('qTarget').focus();return hint('Diga quanto quer alcançar (ex.: 10000 ou 5).',1)}qty={target:n,unit:$('qUnit').value.trim(),entries:[]}}
+  const share=!$('shareOpts').hidden;
+  if(share&&!shareSel.size)return hint('Escolha com quem dividir a meta.',1);
   let g;
-  if(mode==='rec'){const rule=buildRule();if(!rule)return;g={id:uid(),kind:'rec',text:t,period:'rec',multi:subs.length>0,done:false,subs,rule,log:{},created:Date.now()}}
+  if(rep){const rule=buildRule();if(!rule)return;g={id:uid(),kind:'rec',text:t,period:'rec',multi:mode==='multi',done:false,subs,rule,log:{},created:Date.now()}}
   else{
     const due=$('dueDate').value;
     if(!due)return hint('Escolha o prazo.',1);
     if(due<today())return hint('O prazo não pode ser antes de hoje.',1);
-    let qty=null;
-    if(mode==='qty'){const n=parseNum($('qTarget').value);if(!(n>0)){$('qTarget').focus();return hint('Diga quanto quer alcançar (ex.: 10000 ou 5).',1)}qty={target:n,unit:$('qUnit').value.trim(),entries:[]}}
-    g=mk(t,due,mode==='multi',mode==='multi'?subs:[]);if(qty)g.qty=qty;
+    g=mk(t,due,mode==='multi',subs);
   }
+  if(qty)g.qty=qty;
+  if(share){g.shared=true;g.people=[me,...shareSel].filter(Boolean)}
   goals[g.id]=g;save(g);closeComposer();render();
-  if(isRec(g))toast(matches(g)?'Meta frequente criada. Ela aparece hoje na aba Dia.':'Meta frequente criada: '+ruleText(g.rule).toLowerCase()+'.');
-  else{const nt=tabOf(g.due);toast(nt===tab&&bucket(g.due)!=='futuro'?'Meta criada.':'Meta criada na aba '+TABN[nt]+(bucket(g.due)==='futuro'?', em "Depois deste ano"':'')+'.')}
+  const w=share?' Ela também aparece para '+names(g)+'.':'';
+  if(isRec(g)){const p=recPeriod(g);toast((p==='dia'?(matches(g)?'Meta criada. Ela aparece hoje na aba Dia.':'Meta criada: '+ruleText(g.rule).toLowerCase()+'.'):'Meta criada na aba '+TABN[p]+', '+ruleText(g.rule).toLowerCase()+'.')+w)}
+  else{const nt=tabOf(g.due);toast((nt===tab&&bucket(g.due)!=='futuro'?'Meta criada.':'Meta criada na aba '+TABN[nt]+(bucket(g.due)==='futuro'?', em "Depois deste ano"':'')+'.')+w)}
 });
-
 // --- lista ---
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.k;editing=null;addingSub=null;addingQty=null;try{localStorage.setItem(LS+'-tab',tab)}catch(x){}render()});
 $('list').addEventListener('change',e=>{
   const a=e.target.dataset.a,li=e.target.closest('.goal');if(!li)return;const g=goals[li.dataset.id];if(!g)return;
-  const T=today();
-  if(a==='toggle'&&!g.multi){
+  const T=isRec(g)?logKey(g):today();
+  if(a==='toggle'&&!g.multi&&!g.qty){
     if(isRec(g)){g.log=g.log||{};if(e.target.checked)g.log[T]=true;else delete g.log[T]}else g.done=e.target.checked;
     save(g);render();
   }
@@ -493,6 +543,8 @@ $('list').addEventListener('click',e=>{
 function renew(g,y,d){
   if(y){// frequente perdida: vira uma meta comum com o novo prazo, com o que já tinha sido marcado
     const v=view(g,y),c=mk(g.text,d,g.multi,v.subs.map(s=>({id:uid(),text:s.text,done:s.done})));
+    if(g.qty)c.qty={target:g.qty.target,unit:g.qty.unit,entries:v.qty.entries.map(e=>({...e,id:uid()}))};
+    if(g.shared){c.shared=true;c.people=g.people}
     goals[c.id]=c;save(c);g.log={...(g.log||{}),[y]:'moved'};save(g);
   }else{setDue(g,d);save(g)}
   toast('Renovada até '+dayTxt(d)+': está na aba '+TABN[tabOf(d)]+'.');
@@ -510,7 +562,7 @@ function commitDue(inp){
   if(d&&d>=today()&&d!==dueOf(g)){setDue(g,d);save(g);const nt=tabOf(d);if(nt!==tab)toast('Prazo mudado: a meta foi para a aba '+TABN[nt]+'.')}
   render();
 }
-function confirmDel(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Apagar?';b.style.width='auto';b.style.fontSize='14px';b.style.color='var(--red)';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='×';b.removeAttribute('style')}},3000);return false}
+function confirmDel(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent=goals[b.closest('.goal')?.dataset.id]?.shared?'Apagar para todos?':'Apagar?';b.style.width='auto';b.style.fontSize='14px';b.style.color='var(--red)';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='×';b.removeAttribute('style')}},3000);return false}
 function focusSub(id){const f=document.querySelector(`[data-id="${id}"] form[data-a=subAdd] input`);f&&f.focus()}
 $('list').addEventListener('submit',e=>{
   e.preventDefault();
@@ -548,13 +600,25 @@ $('clear').addEventListener('click',()=>{
 // --- armazenamento: cópia no aparelho + sincronização com o Supabase ---
 const CFG=window.METAS_CONFIG||{};
 let code=null,cacheKey=null,pending=new Set(),online=true,flushing=false,flushTimer=null;
+// metas conjuntas: pessoas da família (id público + nome) e se o banco já tem a função
+let people=[],me=null,canShare=null;
+const others=()=>canShare?people.filter(p=>!p.eu):[];
+const pName=id=>{const p=people.find(x=>x.id===id);return p?p.nome.split(' ')[0]:'alguém'};
+const names=g=>(g.people||[]).filter(id=>id!==me).map(pName).join(', ')||'outra pessoa';
+const PPL_ICO='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.4 0 4.2 1.6 4.6 4.5"/></svg>';
+function shareTag(g){return g.shared?`<span class="tag shr" title="Meta conjunta com ${esc(names(g))}">${PPL_ICO}${esc(names(g))}</span>`:''}
+async function loadPeople(){
+  if(!code)return;
+  try{const r=await rpc('metas_pessoas',{p_codigo:code})||[];people=r;me=(r.find(p=>p.eu)||{}).id||null;canShare=true;setJ(cacheKey+'-people',people)}
+  catch(e){if(e.bad)return;if(e.status===404)canShare=false}
+}
 const vals=()=>Object.values(goals).filter(g=>g&&!g.deleted);
 const getJ=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v??d}catch(e){return d}};
 const setJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 function saveLocal(){if(!cacheKey)return;setJ(cacheKey,goals);setJ(cacheKey+'-pend',[...pending])}
 function save(g){g.upd=Date.now();goals[g.id]=g;pending.add(g.id);saveLocal();queueFlush()}
-function remove(id){goals[id]={id,deleted:true,upd:Date.now()};pending.add(id);saveLocal();queueFlush()}
-function status(t){$('status').textContent=t}
+function remove(id){const o=goals[id];goals[id]={id,deleted:true,upd:Date.now(),...(o&&o.shared?{shared:true,people:o.people}:{})};pending.add(id);saveLocal();queueFlush()}
+function status(t,err){$('syncInfo').textContent=t;$('syncInfo').className=err?'err':'';$('menuBtn').classList.toggle('warn',!!err)}
 
 async function rpc(fn,args){
   const key=CFG.SUPABASE_KEY||'',h={'Content-Type':'application/json','apikey':key};
@@ -565,23 +629,30 @@ async function rpc(fn,args){
   return body;
 }
 function queueFlush(){clearTimeout(flushTimer);flushTimer=setTimeout(flush,400)}
+// o que pode ser enviado agora (metas conjuntas só quando o banco já tiver a função)
+const sendable=()=>[...pending].filter(id=>!goals[id]||!goals[id].shared||canShare);
 async function flush(){
-  if(!code||flushing||!pending.size)return;
+  if(!code||flushing)return;
+  const ids=sendable().slice(0,200);if(!ids.length)return;
   flushing=true;
-  const ids=[...pending].slice(0,200),itens=ids.filter(id=>goals[id]).map(id=>({id,dados:JSON.parse(JSON.stringify(goals[id]))}));
+  const itens=ids.filter(id=>goals[id]).map(id=>({id,dados:JSON.parse(JSON.stringify(goals[id]))}));
+  const mine=itens.filter(i=>!i.dados.shared),shared=itens.filter(i=>i.dados.shared);
   const sent=new Map(itens.map(i=>[i.id,i.dados.upd]));
   try{
-    await rpc('metas_salvar',{p_codigo:code,p_itens:itens});
+    if(mine.length)await rpc('metas_salvar',{p_codigo:code,p_itens:mine});
+    if(shared.length)await rpc('metas_conjuntas_salvar',{p_codigo:code,p_itens:shared.map(i=>({...i,pessoas:i.dados.people||[]}))});
     ids.forEach(id=>{if(!goals[id]||goals[id].upd===sent.get(id))pending.delete(id)});saveLocal();
     setOnline(true);
   }catch(e){if(e.bad)return expired();setOnline(false)}
   finally{flushing=false}
-  if(pending.size&&online)queueFlush();
+  if(sendable().length&&online)queueFlush();
 }
 async function pull(){
   if(!code)return;
   try{
     const rows=await rpc('metas_listar',{p_codigo:code})||[];
+    if(canShare===null)await loadPeople();
+    if(canShare){try{for(const r of await rpc('metas_conjuntas_listar',{p_codigo:code})||[])if(r&&r.dados)rows.push({id:r.id,dados:{...r.dados,shared:true}})}catch(e){if(e.status===404)canShare=false;else throw e}}
     const seen=new Set();
     for(const r of rows){
       const d=r&&r.dados;if(!d||typeof d!=='object')continue;seen.add(r.id);
@@ -589,26 +660,27 @@ async function pull(){
       if(!l||(!pending.has(r.id)&&(d.upd||0)>=(l.upd||0))||(d.upd||0)>(l.upd||0))goals[r.id]={...d,id:r.id};
     }
     // o que só existe neste aparelho volta para a nuvem (ex.: depois de um backup restaurado)
-    for(const id of Object.keys(goals))if(!seen.has(id))pending.add(id);
+    for(const id of Object.keys(goals))if(!seen.has(id)&&(!goals[id].shared||canShare))pending.add(id);
     saveLocal();setOnline(true);
     if(!editing&&!editingDue&&!addingSub&&!addingQty&&mode===null&&!document.querySelector('#pend input:focus'))render();
     if(pending.size)flush();
   }catch(e){if(e.bad)return expired();setOnline(false)}
 }
-function setOnline(ok){online=ok;status(ok?(pending.size?'Sincronizando…':'Tudo salvo na nuvem.'):'Sem internet: salvo neste aparelho, envia quando voltar.')}
+function setOnline(ok){online=ok;status(ok?(sendable().length?'Sincronizando…':'Tudo salvo na nuvem.'):'Sem internet: salvo neste aparelho, envia quando voltar.',!ok)}
 function expired(){status('Este código não vale mais. Entre de novo.');logout(true)}
 
 // --- entrar e sair ---
 function startSession(c,name){
   code=c;cacheKey='bm-'+c;
   goals=getJ(cacheKey,{})||{};pending=new Set(getJ(cacheKey+'-pend',[]));
+  people=getJ(cacheKey+'-people',[])||[];me=(people.find(p=>p.eu)||{}).id||null;canShare=null;
   $('who').textContent=name?'Metas de '+name.split(' ')[0]:'Bloco de metas';
   document.body.classList.remove('out');
   render();status('Carregando…');pull();
 }
 function logout(silent){
   try{localStorage.removeItem('bm-code');localStorage.removeItem('bm-name')}catch(e){}
-  code=null;cacheKey=null;goals={};pending=new Set();
+  code=null;cacheKey=null;goals={};pending=new Set();people=[];me=null;canShare=null;closeAppMenu();
   document.body.classList.add('out');$('code').value='';
   if(silent!==true)$('loginMsg').textContent='';
 }
@@ -624,7 +696,7 @@ $('loginForm').addEventListener('submit',async e=>{
 });
 $('logout').addEventListener('click',e=>{
   const b=e.currentTarget;
-  if(pending.size&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Há metas ainda não enviadas. Toque de novo para sair mesmo assim.';return}
+  if(sendable().length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Há metas ainda não enviadas. Toque de novo para sair mesmo assim.';return}
   logout();
 });
 
@@ -635,7 +707,7 @@ $('logout').addEventListener('click',e=>{
 }
 // virada do dia, volta ao app e volta da internet
 let lastDay=today();
-setInterval(()=>{if(today()!==lastDay){lastDay=today();if(!editing&&!editingDue&&!addingSub)render()}if(document.visibilityState==='visible')pull()},60000);
+setInterval(()=>{if(today()!==lastDay){lastDay=today();if(!editing&&!editingDue&&!addingSub)render()}if(document.visibilityState==='visible')pull()},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
 addEventListener('online',()=>{pull();flush()});
 }
