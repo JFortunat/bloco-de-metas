@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bloco de metas</title>
+<meta name="theme-color" content="#ffd43b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Metas">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffef8,#17171b);--ink:light-dark(#1b1b1b,#f1efe6);--mut:light-dark(#6b6b6b,#a5a39a);
+--pad:#ffd43b;--padink:#1b1b1b;--red:#e63946;--line:light-dark(#dfe7f2,#2a2c33);--card:light-dark(#fff,#202026);--ok:#2b9348;--rec:#3a86ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--pad);color:var(--padink);padding:calc(22px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left))}
+#login{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--pad);color:var(--padink)}
+#login form{width:min(420px,100%);background:#fff;color:#1b1b1b;border-radius:18px;padding:24px;display:grid;gap:12px;box-shadow:0 10px 30px #0002}
+#login h1{margin:0}#login p{margin:0}
+#login input{font:18px Nunito,sans-serif;padding:12px;border:2px solid #1b1b1b;border-radius:10px;min-height:48px;background:#fff;color:#1b1b1b;letter-spacing:.04em}
+#login .btn{background:#1b1b1b;color:#ffd43b;border-color:#1b1b1b}
+#loginMsg{color:#c1121f;font-weight:700;min-height:1.5em}
+body.out header,body.out main{display:none}body:not(.out) #login{display:none}
+.linkbtn{border:0;background:none;color:var(--mut);font:700 13px Nunito,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0}
+.wrap{max-width:760px;margin:0 auto}
+h1{font:700 clamp(32px,6vw,48px)/1.05 Kalam,cursive;margin:0 0 4px}
+#sub{margin:0 0 16px;font-weight:600}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:1 0 auto;border:0;background:transparent;color:var(--padink);font:800 16px Nunito,sans-serif;padding:12px 10px;min-height:44px;border-radius:12px 12px 0 0;cursor:pointer}
+@media(max-width:520px){nav button{font-size:14px;padding:12px 6px}nav button span{display:block;margin:0;font-size:12px}}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+nav button span{font-weight:600;opacity:.7;margin-left:4px}
+main{padding:0 16px 60px;background:repeating-linear-gradient(var(--bg) 0 47px,var(--line) 47px 48px)}
+.sheet{border-left:2px solid var(--red);padding:18px 0 0 18px;min-height:60vh}
+#tools{display:flex;gap:10px;margin-bottom:14px}
+.fab{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:800 28px/1 Nunito,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0}
+#addMulti{background:var(--pad);color:var(--padink);border-color:var(--padink)}
+#addRec{background:var(--rec);color:#fff;border-color:var(--rec)}
+.fab[aria-pressed=true]{outline:3px solid var(--red);outline-offset:2px}
+#add{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:10px 12px;margin-bottom:16px}
+#add[hidden],[hidden]{display:none!important}
+#add .row input,#newSubs input{flex:1;border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:transparent;padding:6px 2px;min-height:40px}
+#add .row input:focus-visible,#newSubs input:focus-visible{outline:0;border-bottom-color:var(--red)}
+.ck.ghost{pointer-events:none}
+#newSubs .ck.ghost{width:22px;height:22px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+#hint{font-size:13px;color:var(--mut)}#hint.err{color:var(--red);font-weight:700}
+.addsub{border:1.5px dashed var(--mut);background:none;color:var(--mut);border-radius:8px;min-width:32px;height:32px;font:800 15px/1 Nunito,sans-serif;cursor:pointer;margin:6px 0 4px;padding:0 8px}
+.addsub:hover{color:var(--ink);border-color:var(--ink)}
+#recOpts{margin-top:12px;padding-top:12px;border-top:1.5px dashed var(--line);display:grid;gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.chips button{font:700 14px Nunito,sans-serif;min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid var(--mut);background:transparent;color:var(--ink);cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-width:48px;padding:0 8px}
+.seg button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--rec);border-color:var(--rec);color:#fff}
+.opt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:600}
+.opt input{font:16px Nunito,sans-serif;min-height:40px;padding:4px 8px;border:1.5px solid var(--mut);border-radius:8px;background:var(--bg);color:var(--ink)}
+.opt input[type=number]{width:70px}
+input[type=text]{flex:1 1 220px;font:16px Nunito,sans-serif;padding:10px 12px;min-height:44px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink)}
+.btn{font:800 15px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:4px 0 14px}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+#prog{font-weight:700;color:var(--mut);font-size:14px}
+ul{list-style:none;margin:0;padding:0}
+.goal{padding:6px 0}
+.row{display:flex;align-items:center;gap:10px;min-height:44px}
+.row .t{flex:1;overflow-wrap:anywhere;cursor:text}
+.done>.row .t,.sub.done .t{text-decoration:line-through;color:var(--mut)}
+.ck{appearance:none;flex:none;width:26px;height:26px;border:2px solid var(--ink);border-radius:7px;display:grid;place-items:center;cursor:pointer;background:var(--card);margin:0}
+.ck:checked{background:var(--ok);border-color:var(--ok)}
+.ck:checked::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.ck:disabled{cursor:default;opacity:1}
+.ico{flex:none;width:26px;height:26px;display:grid;place-items:center;color:var(--rec)}
+.sub .ico{width:22px;height:22px;color:var(--mut)}
+.tag{font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap}
+.tag.rec{color:var(--rec);white-space:normal;text-align:end}
+.x{border:0;background:none;color:var(--mut);font-size:22px;width:44px;height:44px;border-radius:10px;cursor:pointer;flex:none}
+.x:hover{color:var(--red)}
+.subs{margin-left:36px;border-left:2px dashed var(--line);padding-left:12px}
+.sub .ck{width:22px;height:22px}
+.sub .ck:checked::after{width:6px;height:11px}
+.subs form{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.subs input[type=text]{flex-basis:160px;min-height:40px;padding:6px 10px;border-width:1.5px}
+.subs .btn{min-height:40px;font-size:14px}
+.edit{flex:1;font:16px Nunito,sans-serif;padding:6px 8px;border:2px solid var(--red);border-radius:8px;background:var(--card);color:var(--ink)}
+.empty{color:var(--mut);padding:24px 0;font-weight:600}
+h2{font:800 15px Nunito,sans-serif;color:var(--red);margin:0 0 6px}
+#pendBox{border:2px dashed var(--red);border-radius:14px;padding:10px 12px;margin-bottom:16px;background:var(--card)}
+.pitem{padding:4px 0 10px;border-bottom:1px solid var(--line)}.pitem:last-child{border:0;padding-bottom:2px}
+.pitem .row{min-height:36px}
+.pacts{display:flex;flex-wrap:wrap;gap:8px}.pacts .btn{min-height:40px;font-size:14px}
+.cnt{color:var(--ok);font-weight:800}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:4px;vertical-align:middle}
+#foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:18px}
+#status{font-size:13px;color:var(--mut)}
+#bk{margin-top:20px;font-size:15px}
+#bk summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+#bk p{margin:4px 0;color:var(--mut)}
+#bk textarea{width:100%;margin-top:10px;font:16px Nunito,sans-serif;padding:8px 10px;border:1.5px solid var(--mut);border-radius:10px;background:var(--card);color:var(--ink)}
+#bkMsg{font-size:14px;font-weight:700}
+#bk h3{font:800 15px Nunito,sans-serif;margin:18px 0 2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="out">
+<section id="login">
+<form id="loginForm">
+<h1>Bloco de metas</h1>
+<p>Digite o seu código pessoal. Você só precisa fazer isso uma vez em cada aparelho.</p>
+<input type="text" id="code" placeholder="Seu código" aria-label="Código pessoal" autocomplete="off" autocapitalize="none" spellcheck="false">
+<button class="btn" type="submit">Entrar</button>
+<span id="loginMsg"></span>
+</form>
+</section>
+<header><div class="wrap">
+<div class="top"><h1 id="who">Bloco de metas</h1></div>
+<p id="sub">Metas do dia, da semana, do mês e do ano.</p>
+<nav role="tablist" id="tabs"></nav>
+</div></header>
+<main><div class="wrap sheet">
+<div id="tools">
+<button class="fab" id="addSimple" type="button" aria-label="Nova meta" title="Nova meta">+</button>
+<button class="fab" id="addMulti" type="button" aria-label="Nova meta múltipla" title="Nova meta múltipla"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h9M4 12h9M4 18h6M18 13v8M14 17h8"/></svg></button>
+<button class="fab" id="addRec" type="button" aria-label="Nova meta frequente" title="Nova meta frequente"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
+</div>
+<form id="add" hidden>
+<div class="row"><span class="ck ghost" id="mainMark"></span><input type="text" id="newText" placeholder="Nova meta…" aria-label="Nova meta" autocomplete="off"></div>
+<ul id="newSubs" class="subs"></ul>
+<button type="button" class="addsub" id="recSubBtn" hidden>+ Submetas</button>
+<div id="recOpts" hidden>
+<div class="seg" id="recType">
+<button type="button" data-r="week">Dias da semana</button>
+<button type="button" data-r="month">Dias do mês</button>
+<button type="button" data-r="range">Período</button>
+</div>
+<div class="chips" id="rWeek"></div>
+<div class="opt" id="rMonth">Do dia <input type="number" id="mFrom" min="1" max="31" value="1" aria-label="Dia inicial"> ao dia <input type="number" id="mTo" min="1" max="31" value="15" aria-label="Dia final"> de cada mês</div>
+<div class="opt" id="rRange">De <input type="date" id="dFrom" aria-label="Data inicial"> até <input type="date" id="dTo" aria-label="Data final"></div>
+</div>
+<div class="acts"><button class="btn" type="submit">Salvar</button><button class="btn alt" type="button" id="cancel">Cancelar</button><span id="hint"></span></div>
+</form>
+<div id="pendBox" hidden><h2>Não concluídas no prazo</h2><ul id="pend"></ul></div>
+<div id="prog"></div>
+<div class="bar" id="bar"><i id="barFill" style="width:0"></i></div>
+<ul id="list"></ul>
+<div id="foot">
+<button class="btn alt" id="clear" type="button">Limpar concluídas</button>
+<span id="status">Carregando…</span>
+</div>
+<details id="bk"><summary>Backup e conta</summary>
+<p>Suas metas são salvas sozinhas na nuvem. Se elas sumirem deste aparelho, é só entrar de novo com o seu código. Aqui você também pode copiar as metas como texto ou colar um backup (inclusive o do app antigo).</p>
+<div class="acts"><button class="btn alt" id="bkCopy" type="button">Copiar backup</button></div>
+<textarea id="bkText" rows="3" placeholder="Cole aqui um backup para restaurar…" aria-label="Backup para restaurar"></textarea>
+<div class="acts"><button class="btn alt" id="bkLoad" type="button">Restaurar backup</button><span id="bkMsg"></span></div>
+<div class="acts"><button class="linkbtn" id="logout" type="button">Sair deste aparelho (trocar de pessoa)</button></div>
+</details>
+</div></main>
+<script src="config.js"></script>
+<script>
+{
+const P=[{k:'dia',n:'Dia'},{k:'semana',n:'Semana'},{k:'mes',n:'Mês'},{k:'ano',n:'Ano'},{k:'freq',n:'Frequentes'}];
+const WD=[{d:1,n:'Seg'},{d:2,n:'Ter'},{d:3,n:'Qua'},{d:4,n:'Qui'},{d:5,n:'Sex'},{d:6,n:'Sáb'},{d:0,n:'Dom'}];
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const LS='bloco-metas-v1';
+const REC_ICO='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>';
+let goals={},tab='dia',db=null,col=null,editing=null,addingSub=null,mode=null,rType='week',rDays=new Set();
+try{tab=localStorage.getItem(LS+'-tab')||'dia'}catch(e){}
+if(!P.some(p=>p.k===tab))tab='dia';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ds(new Date());
+const br=s=>{const[y,m,d]=s.split('-');return `${d}/${m}/${y}`};
+const isRec=g=>g.kind==='rec';
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const yesterday=()=>ds(addDays(new Date(),-1));
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+// chave do período: dia AAAA-MM-DD, semana = segunda AAAA-MM-DD, mês AAAA-MM, ano AAAA
+function pkey(period,d=new Date()){
+  if(period==='semana')return ds(addDays(d,-((d.getDay()+6)%7)));
+  if(period==='mes')return ds(d).slice(0,7);
+  if(period==='ano')return String(d.getFullYear());
+  return ds(d);
+}
+const pkOf=g=>g.pk||pkey(g.period,new Date(g.created));
+function ago(g){
+  const k=pkOf(g);
+  if(g.period==='dia')return k===yesterday()?'de ontem':'de '+br(k).slice(0,5);
+  if(g.period==='semana')return k===pkey('semana',addDays(new Date(),-7))?'da semana passada':'da semana de '+br(k).slice(0,5);
+  if(g.period==='mes'){const[y,m]=k.split('-');return 'de '+MES[m-1]+(+y!==new Date().getFullYear()?' de '+y:'')}
+  return 'de '+k;
+}
+const NEXT={dia:'Passar para hoje',semana:'Passar para esta semana',mes:'Passar para este mês',ano:'Passar para este ano'};
+
+// metas frequentes: aparece hoje?
+function matches(g,date=new Date()){
+  const r=g.rule||{};
+  if(r.type==='week')return (r.days||[]).includes(date.getDay());
+  if(r.type==='month'){const d=date.getDate(),last=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();return d>=r.from&&d<=Math.min(r.to,last)||(r.to>last&&d===last&&r.from<=last)}
+  if(r.type==='range'){const s=ds(date);return s>=r.from&&s<=r.to}
+  return false;
+}
+function ruleText(r){
+  if(r.type==='week'){const d=r.days||[];if(d.length===7)return 'Todos os dias';if(d.length===5&&[1,2,3,4,5].every(x=>d.includes(x)))return 'Segunda a sexta';if(d.length===2&&d.includes(0)&&d.includes(6))return 'Fins de semana';return 'Toda '+WD.filter(w=>d.includes(w.d)).map(w=>w.n.toLowerCase()).join(', ')}
+  if(r.type==='month')return r.from===r.to?`Todo dia ${r.from} do mês`:`Do dia ${r.from} ao ${r.to} de cada mês`;
+  if(r.type==='range')return `De ${br(r.from)} a ${br(r.to)}`;
+  return '';
+}
+// visão do dia: para frequentes, o "feito" vem do registro da data
+function view(g,date=today()){
+  if(!isRec(g))return g;
+  const l=(g.log||{})[date];
+  return{...g,done:g.multi?false:l===true,subs:g.subs.map(s=>({...s,done:!!(l&&typeof l==='object'&&l[s.id])}))};
+}
+const isDone=g=>g.multi?(g.subs.length>0&&g.subs.every(s=>s.done)):!!g.done;
+const live=g=>!isRec(g)&&!g.dropped;
+function tabList(k){
+  const all=vals();
+  if(k==='freq')return all.filter(isRec);
+  const cur=pkey(k);
+  const mine=all.filter(g=>live(g)&&g.period===k&&pkOf(g)===cur);
+  if(k==='dia')return mine.concat(all.filter(g=>isRec(g)&&matches(g)&&ds(new Date(g.created))<=today())).map(g=>view(g));
+  return mine;
+}
+// não concluídas no prazo: metas de períodos passados + frequentes perdidas ontem
+function pendList(k){
+  if(k==='freq')return[];
+  const all=vals(),cur=pkey(k);
+  const old=all.filter(g=>live(g)&&g.period===k&&pkOf(g)<cur&&!isDone(g)).map(g=>({g,v:g,label:ago(g)}));
+  if(k==='dia'){
+    const y=yesterday(),yd=parse(y);
+    all.filter(g=>isRec(g)&&matches(g,yd)&&ds(new Date(g.created))<=y).forEach(g=>{
+      const l=(g.log||{})[y];if(l==='skip'||l==='moved')return;
+      const v=view(g,y);if(!isDone(v))old.push({g,v,label:'frequente, de ontem',rec:y});
+    });
+  }
+  return old.sort((a,b)=>a.g.created-b.g.created);
+}
+// contagem das frequentes: dias programados desde a criação e quantos foram concluídos
+function stats(g){
+  let n=0,ok=0;const T=today();
+  for(let d=new Date(new Date(g.created).setHours(0,0,0,0));ds(d)<=T;d=addDays(d,1)){
+    if(!matches(g,d))continue;const k=ds(d),v=view(g,k),done=isDone(v);
+    if(k===T&&!done)continue;n++;if(done)ok++;
+  }
+  return{n,ok};
+}
+
+function sub(){
+  const d=new Date();
+  const day=d.getDay()||7,mon=new Date(d);mon.setDate(d.getDate()-day+1);const sun=new Date(mon);sun.setDate(mon.getDate()+6);
+  return{dia:`Hoje, ${d.getDate()} de ${MES[d.getMonth()]}`,semana:`Semana de ${mon.getDate()}/${mon.getMonth()+1} a ${sun.getDate()}/${sun.getMonth()+1}`,mes:`${MES[d.getMonth()][0].toUpperCase()+MES[d.getMonth()].slice(1)} de ${d.getFullYear()}`,ano:`Ano de ${d.getFullYear()}`,freq:'Metas que se repetem. Elas aparecem na aba Dia nos dias escolhidos.'}[tab];
+}
+
+function textCell(id,text,label){
+  return editing===id?`<input class="edit" data-a="edit" value="${esc(text)}" aria-label="Editar ${label}">`:`<span class="t" data-a="startEdit" title="Clique para editar">${esc(text)}</span>`;
+}
+function goalHtml(g,manage){
+  const d=!manage&&isDone(g),sd=g.subs.filter(s=>s.done).length;
+  const mark=manage?`<span class="ico" title="Meta frequente">${REC_ICO}</span>`:`<input type="checkbox" class="ck" data-a="toggle" ${d?'checked':''} ${g.multi?'disabled title="Marque os itens abaixo"':''} aria-label="Concluir meta">`;
+  const st=manage&&stats(g);
+  const tag=manage?`<span class="tag rec">${esc(ruleText(g.rule))}${matches(g)?' · hoje':''}<br><b class="cnt">Concluída ${st.ok} de ${st.n} ${st.n===1?'vez':'vezes'}${st.n?` (${Math.round(st.ok/st.n*100)}%)`:''}</b></span>`:(g.multi?`<span class="tag">${sd}/${g.subs.length}</span>`:'')+(isRec(g)?`<span class="ico" title="${esc(ruleText(g.rule))}">${REC_ICO}</span>`:'');
+  const showSubs=g.multi||manage;
+  return `<li class="goal${d?' done':''}" data-id="${g.id}">
+<div class="row">${mark}${textCell(g.id,g.text,'meta')}${tag}<button class="x" data-a="del" aria-label="Apagar meta">×</button></div>
+${showSubs?`<ul class="subs">${g.subs.map(s=>`<li class="sub${!manage&&s.done?' done':''}" data-s="${s.id}"><div class="row">${manage?'<span class="ico">•</span>':`<input type="checkbox" class="ck" data-a="subToggle" ${s.done?'checked':''} aria-label="Concluir item">`}${textCell(s.id,s.text,'item')}<button class="x" data-a="subDel" aria-label="Apagar item">×</button></div></li>`).join('')}
+<li>${addingSub===g.id?`<form data-a="subAdd"><input type="text" placeholder="Novo item… (Enter adiciona, Esc fecha)" aria-label="Novo item" autocomplete="off"><button class="btn alt" type="submit">Adicionar</button></form>`:`<button class="addsub" data-a="openSub" aria-label="Adicionar item" title="Adicionar item">${manage&&!g.subs.length?'+ Submetas':'+'}</button>`}</li></ul>`:''}
+</li>`;
+}
+
+function render(){
+  $('tabs').innerHTML=P.map(p=>{const l=tabList(p.k);return `<button role="tab" data-k="${p.k}" aria-selected="${p.k===tab}">${p.n}<span>${p.k==='freq'?l.length:l.filter(isDone).length+'/'+l.length}${pendList(p.k).length?'<b class="dot" title="Há metas não concluídas no prazo"></b>':''}</span></button>`}).join('');
+  $('sub').textContent=sub();
+  const list=tabList(tab).sort((a,b)=>(isRec(a)-isRec(b))||a.created-b.created);
+  const manage=tab==='freq';
+  const done=list.filter(isDone).length;
+  $('prog').textContent=manage?'':list.length?`${done} de ${list.length} concluídas`:'';
+  $('bar').hidden=manage;$('clear').hidden=manage;
+  $('barFill').style.width=list.length?(done/list.length*100)+'%':'0';
+  const pend=pendList(tab);$('pendBox').hidden=!pend.length;
+  $('pend').innerHTML=pend.map(({g,v,label,rec})=>{const sd=v.subs.filter(s=>s.done).length;return `<li class="pitem" data-id="${g.id}"${rec?` data-rec="${rec}"`:''}>
+<div class="row"><span class="t">${esc(g.text)}</span><span class="tag">${esc(label)}${g.multi?` · ${sd}/${v.subs.length}`:''}</span></div>
+<div class="pacts"><button class="btn" data-a="move">${NEXT[tab]}</button><button class="btn alt" data-a="drop">Descartar</button></div></li>`}).join('');
+  const empty=manage?'Nenhuma meta frequente ainda. Toque no botão azul para criar uma.':'Nenhuma meta aqui ainda. Toque no + para criar a primeira.';
+  $('list').innerHTML=list.length?list.map(g=>goalHtml(g,manage)).join(''):`<li class="empty">${empty}</li>`;
+  const ed=document.querySelector('.edit');if(ed){ed.focus();ed.setSelectionRange(ed.value.length,ed.value.length)}
+}
+
+
+// --- caixa de criação ---
+function subRow(v=''){const li=document.createElement('li');li.className='sub';li.innerHTML='<div class="row"><span class="ck ghost"></span><input type="text" placeholder="Submeta…" aria-label="Submeta" autocomplete="off"><button class="x" type="button" data-a="rmNew" aria-label="Remover submeta">×</button></div>';li.querySelector('input').value=v;$('newSubs').append(li);$('recSubBtn').hidden=true;return li.querySelector('input')}
+function hint(t,err){$('hint').textContent=t;$('hint').className=err?'err':''}
+function setRType(t){rType=t;$('recType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===t));$('rWeek').hidden=t!=='week';$('rMonth').hidden=t!=='month';$('rRange').hidden=t!=='range'}
+function drawDays(){$('rWeek').innerHTML=WD.map(w=>`<button type="button" data-d="${w.d}" aria-pressed="${rDays.has(w.d)}">${w.n}</button>`).join('')}
+function openComposer(m){
+  if(mode===m){closeComposer();return}
+  mode=m;$('add').hidden=false;$('newSubs').innerHTML='';
+  for(const[id,k]of[['addSimple','simple'],['addMulti','multi'],['addRec','rec']])$(id).setAttribute('aria-pressed',m===k);
+  $('newText').placeholder=m==='multi'?'Meta principal…':m==='rec'?'Meta frequente…':'Nova meta…';
+  $('mainMark').innerHTML=m==='rec'?REC_ICO:'';$('mainMark').className=m==='rec'?'ico':'ck ghost';
+  hint(m==='simple'?'Enter salva, Esc cancela':m==='multi'?'Enter passa para a próxima submeta':'Escolha quando ela aparece');
+  $('recOpts').hidden=m!=='rec';$('recSubBtn').hidden=m!=='rec';
+  if(m==='multi')subRow();
+  if(m==='rec'){
+    const t=new Date();rDays=new Set([t.getDay()]);drawDays();setRType('week');
+    $('mFrom').value=1;$('mTo').value=15;
+    const e=new Date();e.setDate(e.getDate()+14);$('dFrom').value=ds(t);$('dTo').value=ds(e);
+  }
+  $('newText').focus();
+}
+function closeComposer(){mode=null;$('add').hidden=true;$('newText').value='';$('newSubs').innerHTML='';for(const id of['addSimple','addMulti','addRec'])$(id).setAttribute('aria-pressed',false)}
+$('addSimple').addEventListener('click',()=>openComposer('simple'));
+$('addMulti').addEventListener('click',()=>openComposer('multi'));
+$('addRec').addEventListener('click',()=>openComposer('rec'));
+$('cancel').addEventListener('click',closeComposer);
+$('recSubBtn').addEventListener('click',()=>subRow().focus());
+$('recType').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRType(b.dataset.r)});
+$('rWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d;rDays.has(d)?rDays.delete(d):rDays.add(d);b.setAttribute('aria-pressed',rDays.has(d))});
+$('add').addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeComposer();return}
+  if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
+  const subs=[...$('newSubs').querySelectorAll('input')];
+  if(e.target===$('newText')){if(mode==='multi'||(mode==='rec'&&subs.length)){e.preventDefault();(subs[0]||subRow()).focus()}return}
+  const i=subs.indexOf(e.target);if(i<0)return;e.preventDefault();
+  if(!e.target.value.trim()){$('add').requestSubmit();return}
+  (subs[i+1]||subRow()).focus();
+});
+$('add').addEventListener('click',e=>{if(e.target.closest('[data-a=rmNew]')){e.target.closest('li').remove();if(!$('newSubs').children.length){if(mode==='multi')subRow().focus();else $('recSubBtn').hidden=false}}});
+function buildRule(){
+  if(rType==='week'){if(!rDays.size)return hint('Escolha pelo menos um dia da semana.',1);return{type:'week',days:[...rDays].sort()}}
+  if(rType==='month'){const f=+$('mFrom').value,t=+$('mTo').value;if(!(f>=1&&f<=31&&t>=1&&t<=31))return hint('Use dias entre 1 e 31.',1);if(f>t)return hint('O dia inicial deve vir antes do final.',1);return{type:'month',from:f,to:t}}
+  const f=$('dFrom').value,t=$('dTo').value;if(!f||!t)return hint('Preencha as duas datas.',1);if(f>t)return hint('A data inicial deve vir antes da final.',1);return{type:'range',from:f,to:t};
+}
+$('add').addEventListener('submit',e=>{
+  e.preventDefault();const t=$('newText').value.trim();if(!t){$('newText').focus();return}
+  const subs=[...$('newSubs').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean).map(s=>({id:uid(),text:s,done:false}));
+  let g;
+  if(mode==='rec'){const rule=buildRule();if(!rule)return;g={id:uid(),kind:'rec',text:t,period:'rec',multi:subs.length>0,done:false,subs,rule,log:{},created:Date.now()}}
+  else{const p=tab==='freq'?'dia':tab;g={id:uid(),text:t,period:p,pk:pkey(p),multi:mode==='multi',done:false,subs:mode==='multi'?subs:[],created:Date.now()}}
+  goals[g.id]=g;save(g);closeComposer();render();
+  if(isRec(g))status(matches(g)?'Meta frequente criada. Ela aparece hoje na aba Dia.':'Meta frequente criada: '+ruleText(g.rule).toLowerCase()+'.');
+});
+
+// --- lista ---
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.k;editing=null;addingSub=null;try{localStorage.setItem(LS+'-tab',tab)}catch(x){}render()});
+$('list').addEventListener('change',e=>{
+  const a=e.target.dataset.a,li=e.target.closest('.goal');if(!li)return;const g=goals[li.dataset.id];if(!g)return;
+  const T=today();
+  if(a==='toggle'&&!g.multi){
+    if(isRec(g)){g.log=g.log||{};if(e.target.checked)g.log[T]=true;else delete g.log[T]}else g.done=e.target.checked;
+    save(g);render();
+  }
+  if(a==='subToggle'){
+    const sid=e.target.closest('.sub').dataset.s;
+    if(isRec(g)){g.log=g.log||{};const o=typeof g.log[T]==='object'?{...g.log[T]}:{};if(e.target.checked)o[sid]=true;else delete o[sid];g.log[T]=o}
+    else g.subs.find(s=>s.id===sid).done=e.target.checked;
+    save(g);render();
+  }
+});
+$('list').addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,li=el.closest('.goal');if(!li)return;const g=goals[li.dataset.id];if(!g)return;
+  if(a==='del'){if(confirmDel(el))remove(g.id),render()}
+  if(a==='subDel'){g.subs=g.subs.filter(s=>s.id!==el.closest('.sub').dataset.s);if(isRec(g))g.multi=g.subs.length>0;save(g);render()}
+  if(a==='startEdit'){const s=el.closest('.sub');editing=s?s.dataset.s:g.id;render()}
+  if(a==='openSub'){addingSub=g.id;render();focusSub(g.id)}
+});
+// pendentes: passar para o período atual ou descartar
+$('pend').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const li=b.closest('.pitem'),g=goals[li.dataset.id];if(!g)return;const y=li.dataset.rec;
+  if(b.dataset.a==='move'){
+    if(y){// frequente perdida: vira uma meta comum de hoje, com o que já tinha sido marcado
+      const v=view(g,y),c={id:uid(),text:g.text,period:'dia',pk:today(),multi:g.multi,done:false,subs:v.subs.map(s=>({id:uid(),text:s.text,done:s.done})),created:Date.now()};
+      goals[c.id]=c;save(c);g.log={...(g.log||{}),[y]:'moved'};save(g);
+    }else{g.pk=pkey(g.period);save(g)}
+    status('Meta passada para o período atual.');
+  }
+  if(b.dataset.a==='drop'){if(y)g.log={...(g.log||{}),[y]:'skip'};else g.dropped=true;save(g);status('Meta descartada.')}
+  render();
+});
+function confirmDel(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Apagar?';b.style.width='auto';b.style.fontSize='14px';b.style.color='var(--red)';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='×';b.removeAttribute('style')}},3000);return false}
+function focusSub(id){const f=document.querySelector(`[data-id="${id}"] form[data-a=subAdd] input`);f&&f.focus()}
+$('list').addEventListener('submit',e=>{
+  e.preventDefault();const g=goals[e.target.closest('.goal').dataset.id],i=e.target.querySelector('input'),t=i.value.trim();if(!t)return;
+  g.subs.push({id:uid(),text:t,done:false});if(isRec(g))g.multi=true;save(g);render();focusSub(g.id);
+});
+function commit(inp){
+  if(!editing)return;const li=inp.closest('.goal'),g=goals[li.dataset.id],t=inp.value.trim(),s=inp.closest('.sub');
+  if(g&&t){if(s)g.subs.find(x=>x.id===s.dataset.s).text=t;else g.text=t;save(g)}
+  editing=null;render();
+}
+$('list').addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&e.target.closest('form[data-a=subAdd]')){addingSub=null;render();return}
+  if(e.target.dataset.a!=='edit')return;if(e.key==='Enter'){e.preventDefault();commit(e.target)}if(e.key==='Escape'){editing=null;render()}
+});
+$('list').addEventListener('focusout',e=>{
+  if(e.target.dataset.a==='edit'){commit(e.target);return}
+  const f=e.target.closest('form[data-a=subAdd]');if(f&&!e.target.value?.trim()&&!f.contains(e.relatedTarget)){addingSub=null;setTimeout(render)}
+});
+$('clear').addEventListener('click',()=>{
+  const l=tabList(tab).filter(g=>!isRec(g)&&isDone(g));if(!l.length)return status('Nada concluído para limpar.');
+  l.forEach(g=>remove(g.id));render();status(`${l.length} meta(s) removida(s).`);
+});
+
+// --- armazenamento: cópia no aparelho + sincronização com o Supabase ---
+const CFG=window.METAS_CONFIG||{};
+let code=null,cacheKey=null,pending=new Set(),online=true,flushing=false,flushTimer=null;
+const vals=()=>Object.values(goals).filter(g=>g&&!g.deleted);
+const getJ=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v??d}catch(e){return d}};
+const setJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+function saveLocal(){if(!cacheKey)return;setJ(cacheKey,goals);setJ(cacheKey+'-pend',[...pending])}
+function save(g){g.upd=Date.now();goals[g.id]=g;pending.add(g.id);saveLocal();queueFlush()}
+function remove(id){goals[id]={id,deleted:true,upd:Date.now()};pending.add(id);saveLocal();queueFlush()}
+function status(t){$('status').textContent=t}
+
+async function rpc(fn,args){
+  const key=CFG.SUPABASE_KEY||'',h={'Content-Type':'application/json','apikey':key};
+  if(key.startsWith('eyJ'))h.Authorization='Bearer '+key;
+  const r=await fetch(String(CFG.SUPABASE_URL||'').replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args)});
+  const txt=await r.text();let body=null;try{body=txt?JSON.parse(txt):null}catch(e){}
+  if(!r.ok){const err=new Error((body&&body.message)||('HTTP '+r.status));err.status=r.status;err.bad=/codigo invalido/.test(err.message);throw err}
+  return body;
+}
+function queueFlush(){clearTimeout(flushTimer);flushTimer=setTimeout(flush,400)}
+async function flush(){
+  if(!code||flushing||!pending.size)return;
+  flushing=true;
+  const ids=[...pending].slice(0,200),itens=ids.filter(id=>goals[id]).map(id=>({id,dados:JSON.parse(JSON.stringify(goals[id]))}));
+  const sent=new Map(itens.map(i=>[i.id,i.dados.upd]));
+  try{
+    await rpc('metas_salvar',{p_codigo:code,p_itens:itens});
+    ids.forEach(id=>{if(!goals[id]||goals[id].upd===sent.get(id))pending.delete(id)});saveLocal();
+    setOnline(true);
+  }catch(e){if(e.bad)return expired();setOnline(false)}
+  finally{flushing=false}
+  if(pending.size&&online)queueFlush();
+}
+async function pull(){
+  if(!code)return;
+  try{
+    const rows=await rpc('metas_listar',{p_codigo:code})||[];
+    const seen=new Set();
+    for(const r of rows){
+      const d=r&&r.dados;if(!d||typeof d!=='object')continue;seen.add(r.id);
+      const l=goals[r.id];
+      if(!l||(!pending.has(r.id)&&(d.upd||0)>=(l.upd||0))||(d.upd||0)>(l.upd||0))goals[r.id]={...d,id:r.id};
+    }
+    // o que só existe neste aparelho volta para a nuvem (ex.: depois de um backup restaurado)
+    for(const id of Object.keys(goals))if(!seen.has(id))pending.add(id);
+    saveLocal();setOnline(true);
+    if(!editing&&!addingSub&&mode===null)render();
+    if(pending.size)flush();
+  }catch(e){if(e.bad)return expired();setOnline(false)}
+}
+function setOnline(ok){online=ok;status(ok?(pending.size?'Sincronizando…':'Tudo salvo na nuvem.'):'Sem internet: salvo neste aparelho, envia quando voltar.')}
+function expired(){status('Este código não vale mais. Entre de novo.');logout(true)}
+
+// --- entrar e sair ---
+function startSession(c,name){
+  code=c;cacheKey='bm-'+c;
+  goals=getJ(cacheKey,{})||{};pending=new Set(getJ(cacheKey+'-pend',[]));
+  $('who').textContent=name?'Metas de '+name.split(' ')[0]:'Bloco de metas';
+  document.body.classList.remove('out');
+  render();status('Carregando…');pull();
+}
+function logout(silent){
+  try{localStorage.removeItem('bm-code');localStorage.removeItem('bm-name')}catch(e){}
+  code=null;cacheKey=null;goals={};pending=new Set();
+  document.body.classList.add('out');$('code').value='';
+  if(silent!==true)$('loginMsg').textContent='';
+}
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const c=$('code').value.trim();if(!c)return;
+  if(!CFG.SUPABASE_URL||!CFG.SUPABASE_KEY){$('loginMsg').textContent='O app ainda não foi configurado (arquivo config.js).';return}
+  $('loginMsg').textContent='Conferindo…';
+  try{
+    const name=await rpc('metas_quem',{p_codigo:c});
+    if(!name){$('loginMsg').textContent='Código não encontrado. Confira e tente de novo.';return}
+    setJ('bm-code',c);setJ('bm-name',name);$('loginMsg').textContent='';startSession(c,name);
+  }catch(err){$('loginMsg').textContent='Não consegui conferir agora. Veja a internet e tente de novo.'}
+});
+$('logout').addEventListener('click',e=>{
+  const b=e.currentTarget;
+  if(pending.size&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Há metas ainda não enviadas. Toque de novo para sair mesmo assim.';return}
+  logout();
+});
+
+// --- backup em texto (copiar / colar) ---
+$('bkCopy').addEventListener('click',async()=>{
+  const txt=JSON.stringify({app:'bloco-metas',v:1,goals:Object.fromEntries(vals().map(g=>[g.id,g]))});
+  try{await navigator.clipboard.writeText(txt);$('bkMsg').textContent='Backup copiado.'}
+  catch(e){$('bkText').value=txt;$('bkText').select();$('bkMsg').textContent='Selecione o texto no campo acima e copie.'}
+});
+$('bkLoad').addEventListener('click',()=>{
+  let n=0;
+  try{
+    const d=JSON.parse($('bkText').value.trim()),src=d&&d.goals&&typeof d.goals==='object'?d.goals:d;
+    for(const g of Object.values(src||{})){
+      if(!g||typeof g.id!=='string'||typeof g.text!=='string'||!Array.isArray(g.subs))continue;
+      save(JSON.parse(JSON.stringify(g)));n++;
+    }
+  }catch(e){}
+  $('bkMsg').textContent=n?`${n} meta(s) restaurada(s).`:'Esse texto não parece um backup do Bloco de metas.';
+  if(n){$('bkText').value='';render()}
+});
+
+// --- início ---
+{
+  const c=getJ('bm-code',null),n=getJ('bm-name','');
+  if(c)startSession(c,n);else{const q=new URLSearchParams(location.search).get('codigo');if(q)$('code').value=q}
+}
+// virada do dia, volta ao app e volta da internet
+let lastDay=today();
+setInterval(()=>{if(today()!==lastDay){lastDay=today();if(!editing&&!addingSub)render()}if(document.visibilityState==='visible')pull()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
+addEventListener('online',()=>{pull();flush()});
+}
+</script>
+</body>
+</html>
