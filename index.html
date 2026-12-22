@@ -122,8 +122,12 @@ ul{list-style:none;margin:0;padding:0}
 .edit{flex:1;font:16px Nunito,sans-serif;padding:6px 8px;border:2px solid var(--red);border-radius:8px;background:var(--card);color:var(--ink)}
 .empty{color:var(--mut);padding:24px 0;font-weight:600}
 h2{font:800 15px Nunito,sans-serif;color:var(--red);margin:0 0 6px}
-#pendBox{border:2px dashed var(--red);border-radius:14px;padding:10px 12px;margin-bottom:16px;background:var(--card)}
-.pitem{padding:4px 0 10px;border-bottom:1px solid var(--line)}.pitem:last-child{border:0;padding-bottom:2px}
+#pendBox{margin-bottom:12px;font-size:15px}
+#pendBar{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--mut);font:700 14px Nunito,sans-serif;text-align:left;cursor:pointer}
+#pendBar::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--red)}
+#pendBar span{flex:1}#pendBar b{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+#pend{border-top:1px solid var(--line);background:var(--bg)}
+.pitem{padding:4px 0 6px;border-bottom:1px solid var(--line)}
 .pitem .row{min-height:36px;flex-wrap:wrap;gap:2px 10px}.pitem .row .t{flex-basis:60%}.pitem .tag{white-space:normal}
 .pacts{display:flex;flex-wrap:wrap;gap:8px}.pacts .btn{min-height:40px;font-size:14px}
 .cnt{color:var(--ok);font-weight:800}
@@ -214,7 +218,7 @@ h2{font:800 15px Nunito,sans-serif;color:var(--red);margin:0 0 6px}
 </div>
 <div class="acts"><button class="btn" type="submit">Salvar</button><button class="btn alt" type="button" id="cancel">Cancelar</button><span id="hint"></span></div>
 </form>
-<div id="pendBox" hidden><h2>Passaram do prazo: quer renovar?</h2><ul id="pend"></ul></div>
+<div id="pendBox" hidden><button type="button" id="pendBar" aria-expanded="false" aria-controls="pend"><span id="pendTxt"></span><b id="pendAct">Ver</b></button><ul id="pend" hidden></ul></div>
 <div id="prog"></div>
 <div class="bar" id="bar"><i id="barFill" style="width:0"></i></div>
 <ul id="list"></ul>
@@ -230,7 +234,7 @@ const WD=[{d:1,n:'Seg'},{d:2,n:'Ter'},{d:3,n:'Qua'},{d:4,n:'Qui'},{d:5,n:'Sex'},
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const LS='bloco-metas-v1';
 const REC_ICO='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>';
-let goals={},tab='dia',db=null,col=null,editing=null,editingDue=null,addingSub=null,addingQty=null,openLog=new Set(),mode=null,rType='week',rDays=new Set();
+let goals={},tab='dia',db=null,col=null,editing=null,editingDue=null,addingSub=null,addingQty=null,openLog=new Set(),pendOpen=false,renewing=null,mode=null,rType='week',rDays=new Set();
 try{tab=localStorage.getItem(LS+'-tab')||'dia'}catch(e){}
 if(!P.some(p=>p.k===tab))tab='dia';
 const $=i=>document.getElementById(i);
@@ -340,7 +344,7 @@ const laterList=()=>vals().filter(g=>live(g)&&bucket(dueOf(g))==='futuro');
 // passaram do prazo sem concluir + repetidas que ficaram sem fazer no período anterior
 function lateList(){
   const all=vals(),T=today();
-  const old=all.filter(g=>live(g)&&dueOf(g)<T&&!isDone(g)).map(g=>({g,v:g,label:'venceu '+dayTxt(dueOf(g))}));
+  const old=all.filter(g=>live(g)&&dueOf(g)<T&&!isDone(g)).map(g=>({g,v:g,label:'venceu '+dayTxt(dueOf(g)),end:dueOf(g)}));
   const now=new Date();
   all.filter(isRec).forEach(g=>{
     const p=recPeriod(g);
@@ -348,7 +352,7 @@ function lateList(){
     const k=pkey(p,pd),end=p==='dia'?ds(pd):p==='semana'?ds(addDays(parse(k),6)):endOf('mes',pd);
     if(ds(new Date(g.created))>end||(p==='dia'&&!matches(g,pd)))return;
     const l=(g.log||{})[k];if(l==='skip'||l==='moved')return;
-    const v=view(g,k);if(!isDone(v))old.push({g,v,label:p==='dia'?'repetida, de ontem':p==='semana'?'repetida, da semana passada':'repetida, do mês passado',rec:k});
+    const v=view(g,k);if(!isDone(v))old.push({g,v,label:p==='dia'?'repetida, de ontem':p==='semana'?'repetida, da semana passada':'repetida, do mês passado',rec:k,end});
   });
   return old.sort((a,b)=>a.g.created-b.g.created);
 }
@@ -411,11 +415,16 @@ function render(){
   $('prog').textContent=manage?'':list.length?`${done} de ${list.length} concluídas`:'';
   $('bar').hidden=manage;$('clear').hidden=manage;
   $('barFill').style.width=list.length?(done/list.length*100)+'%':'0';
-  const pend=lateList();$('pendBox').hidden=!pend.length;
+  const pend=lateList(),pn=pend.length;$('pendBox').hidden=!pn;
+  if(!pn)pendOpen=false;
+  if(!pend.some(p=>p.g.id===renewing))renewing=null;
+  // resumo de uma linha; a lista só aparece quando a pessoa toca em "Ver"
+  $('pendTxt').textContent=`${pn} ${pn===1?'meta não concluída':'metas não concluídas'} ${pend.every(p=>p.end===yesterday())?'ontem':'no prazo'}`;
+  $('pendAct').textContent=pendOpen?'Fechar':'Ver';$('pendBar').setAttribute('aria-expanded',pendOpen);$('pend').hidden=!pendOpen;
   const T=today(),tm=ds(addDays(new Date(),1)),wk=endOf('semana');
   $('pend').innerHTML=pend.map(({g,v,label,rec})=>{const sd=v.subs.filter(s=>s.done).length;return `<li class="pitem" data-id="${g.id}"${rec?` data-rec="${rec}"`:''}>
 <div class="row"><span class="t">${esc(g.text)}</span><span class="tag">${esc(label)}${g.multi?` · ${sd}/${v.subs.length}`:''}${g.qty?' · '+qTag(v):''}</span></div>
-<div class="pacts"><span class="lbl">Renovar até:</span><button class="btn" data-a="renew" data-d="${T}">Hoje</button><button class="btn alt" data-a="renew" data-d="${tm}">Amanhã</button>${wk>tm?`<button class="btn alt" data-a="renew" data-d="${wk}">Fim da semana</button>`:''}<span class="opt"><input type="date" min="${T}" aria-label="Outra data"><button class="btn alt" data-a="renewPick">OK</button></span><button class="linkbtn" data-a="drop">Descartar</button></div></li>`}).join('');
+${renewing!==g.id?`<div class="pacts"><button class="btn alt" data-a="askRenew">Renovar</button><button class="linkbtn" data-a="drop">Cancelar meta</button></div></li>`:`<div class="pacts"><span class="lbl">Renovar até:</span><button class="btn" data-a="renew" data-d="${T}">Hoje</button><button class="btn alt" data-a="renew" data-d="${tm}">Amanhã</button>${wk>tm?`<button class="btn alt" data-a="renew" data-d="${wk}">Fim da semana</button>`:''}<span class="opt"><input type="date" min="${T}" aria-label="Outra data"><button class="btn alt" data-a="renewPick">OK</button></span><button class="linkbtn" data-a="askBack">Voltar</button></div></li>`}`}).join('');
   const empty=manage?'Nenhuma meta que se repete ainda. Ao criar uma meta, ative &quot;Repetir&quot;.':'Nenhuma meta aqui ainda. Toque no + para criar a primeira.';
   const later=tab==='ano'?laterList().sort(byDue):[];
   $('list').innerHTML=(list.length?list.map(g=>goalHtml(g,manage)).join(''):`<li class="empty">${empty}</li>`)
@@ -549,11 +558,15 @@ function renew(g,y,d){
   }else{setDue(g,d);save(g)}
   toast('Renovada até '+dayTxt(d)+': está na aba '+TABN[tabOf(d)]+'.');
 }
+$('pendBar').addEventListener('click',()=>{pendOpen=!pendOpen;renewing=null;render()});
 $('pend').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const li=b.closest('.pitem'),g=goals[li.dataset.id];if(!g)return;const y=li.dataset.rec;
   if(b.dataset.a==='renew')renew(g,y,b.dataset.d);
   if(b.dataset.a==='renewPick'){const d=li.querySelector('input[type=date]').value;if(!d||d<today()){toast('Escolha uma data de hoje em diante.');return}renew(g,y,d)}
-  if(b.dataset.a==='drop'){if(y)g.log={...(g.log||{}),[y]:'skip'};else g.dropped=true;save(g);toast('Meta descartada.')}
+  if(b.dataset.a==='askRenew')renewing=g.id;
+  if(b.dataset.a==='askBack')renewing=null;
+  if(b.dataset.a==='drop'&&!b.dataset.sure){b.dataset.sure=1;b.textContent=g.shared?'Cancelar para todos?':'Toque de novo para cancelar';b.style.color='var(--red)';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Cancelar meta';b.removeAttribute('style')}},3000);return}
+  if(b.dataset.a==='drop'){if(y)g.log={...(g.log||{}),[y]:'skip'};else g.dropped=true;save(g);toast('Meta cancelada.')}
   render();
 });
 function commitDue(inp){
@@ -662,7 +675,7 @@ async function pull(){
     // o que só existe neste aparelho volta para a nuvem (ex.: depois de um backup restaurado)
     for(const id of Object.keys(goals))if(!seen.has(id)&&(!goals[id].shared||canShare))pending.add(id);
     saveLocal();setOnline(true);
-    if(!editing&&!editingDue&&!addingSub&&!addingQty&&mode===null&&!document.querySelector('#pend input:focus'))render();
+    if(!editing&&!editingDue&&!addingSub&&!addingQty&&mode===null&&!renewing&&!document.querySelector('#pend [data-sure]'))render();
     if(pending.size)flush();
   }catch(e){if(e.bad)return expired();setOnline(false)}
 }
@@ -672,7 +685,7 @@ function expired(){status('Este código não vale mais. Entre de novo.');logout(
 // --- entrar e sair ---
 function startSession(c,name){
   code=c;cacheKey='bm-'+c;
-  goals=getJ(cacheKey,{})||{};pending=new Set(getJ(cacheKey+'-pend',[]));
+  pendOpen=false;renewing=null;goals=getJ(cacheKey,{})||{};pending=new Set(getJ(cacheKey+'-pend',[]));
   people=getJ(cacheKey+'-people',[])||[];me=(people.find(p=>p.eu)||{}).id||null;canShare=null;
   $('who').textContent=name?'Metas de '+name.split(' ')[0]:'Bloco de metas';
   document.body.classList.remove('out');
