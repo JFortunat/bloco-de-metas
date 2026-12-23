@@ -2,6 +2,7 @@
 // Valores sempre em centavos (número inteiro). Tipos de item guardados (campo t):
 //   card {nome,fecha,vence,desde,arq}          cartão: dia que fecha e dia que vence
 //   tx   {tipo,v,desc,cat,data,pag,card,parc,ag,pago}   gasto ou ganho único (v = valor total)
+//        fk: fatura fixada (compra que veio do PDF), no lugar da calculada pela data
 //   fix  {tipo,v,desc,cat,dia,pag,card,inicio,fim,pagos}  repete todo mês, de inicio a fim (AAAA-MM)
 //   div  {desc,v,prazo,pays:[{id,v,data}]}      dívida e pagamentos feitos; prazo '' = indefinido
 //   cx   {nome,alvo,prazo,movs:[{id,v,data,tp}]}  caixinha; v negativo = retirada; tp 'ini' (já tinha) e 'aj' (correção) não contam no mês
@@ -44,11 +45,12 @@ const dueDate=(c,k)=>(fatOf(c,k)||{}).vence||dayIn(c.vence>c.fecha?k:addM(k,1),c
 // fatura em que uma compra entra: compra no dia do fechamento já vai para a próxima
 function keyOf(c,d){const m=d.slice(0,7);for(let n=-1;n<3;n++){const k=addM(m,n);if(d<closeDate(c,k))return k}return addM(m,1)}
 const occurs=(f,m)=>m>=f.inicio&&(!f.fim||m<=f.fim);
+const kOf=(c,o)=>o.fk||keyOf(c,o.data);
 function fatItems(c,k){
   const r=[];
   for(const o of all('tx')){
     if(o.pag!=='credito'||o.card!==c.id)continue;
-    const n=o.parc||1,i=diffM(keyOf(c,o.data),k);if(i<0||i>=n)continue;
+    const n=o.parc||1,i=diffM(kOf(c,o),k);if(i<0||i>=n)continue;
     const base=Math.floor(o.v/n);r.push({o,m:null,date:o.data,v:base+(i===0?o.v-base*n:0),label:n>1?`${i+1}/${n}`:''});
   }
   for(const f of all('fix')){
@@ -117,7 +119,7 @@ ${bills.length?`<h2>Contas do mês${left?` · falta pagar ${money(left)}`:' · t
 ${cats.length?`<h2>Para onde foi</h2>${cats.map(([k,v])=>`<div class="cat"><div><span>${esc(k)}</span><b>${money(v)}</b></div><div class="bar"><i style="width:${Math.max(0,v/max*100)}%"></i></div></div>`).join('')}`:''}`;
 }
 function gastos(d){
-  const later=all('tx').filter(o=>{if(o.tipo!=='gasto'||o.pag!=='credito'||o.data.slice(0,7)!==mes)return false;const c=live(o.card);return c&&((o.parc||1)>1||dueDate(c,keyOf(c,o.data)).slice(0,7)!==mes)}).length;
+  const later=all('tx').filter(o=>{if(o.tipo!=='gasto'||o.pag!=='credito'||o.data.slice(0,7)!==mes)return false;const c=live(o.card);return c&&((o.parc||1)>1||dueDate(c,kOf(c,o)).slice(0,7)!==mes)}).length;
   return(d.g.length?[...d.g].reverse().map(entry).join(''):'<p class="empty">Nenhum gasto neste mês. Toque no + para adicionar.</p>')
     +(later?`<p class="fnote">${later} ${later===1?'compra no crédito feita':'compras no crédito feitas'} em ${mName(mes)} ${later===1?'entra':'entram'} em faturas de outros meses. <button type="button" class="linkbtn" data-f="tab" data-k="cartoes">Ver cartões</button></p>`:'');
 }
@@ -156,10 +158,15 @@ function render(){
   $('finDot').hidden=!(chk.length||now.g.some(e=>e.bill&&!e.paid&&e.date<=T));
   $('finMesTxt').textContent=MES[+mes.slice(5)-1].replace(/^./,x=>x.toUpperCase())+' de '+mes.slice(0,4);
   $('finTabs').innerHTML=[['gastos','Gastos',topo(d.gastos)],['ganhos','Ganhos',topo(d.ganhos)],['resumo','Resumo',topo(d.saldo)]].map(([k,n,v])=>`<button type="button" role="tab" data-f="tab" data-k="${k}" aria-selected="${k===tab}">${n}<span class="${k==='resumo'&&d.saldo<0?'neg':''}">${v}</span></button>`).join('');
-  $('finPills').innerHTML=[['cartoes','Cartões'],['dividas','Dívidas'],['caixinhas','Caixinhas']].map(([k,n])=>`<button type="button" role="tab" data-f="tab" data-k="${k}" aria-selected="${k===tab}">${n}</button>`).join('');
+  $('finPills').innerHTML=[['cartoes','Cartões'],['dividas','Dívidas'],['caixinhas','Caixinhas'],['analisar','Analisar']].map(([k,n])=>`<button type="button" role="tab" data-f="tab" data-k="${k}" aria-selected="${k===tab}">${n}</button>`).join('');
+  $('finTools').style.display=tab==='analisar'?'none':'';// o + cobriria os valores
+  // não apaga a senha enquanto a pessoa digita
+  if(tab==='analisar'&&an.est==='senha'&&$('anSenha')&&document.activeElement===$('anSenha')&&$('anSenha').value)return;
+  const det=tab==='analisar'&&!!document.querySelector('.ancert[open]');
   $('finBody').innerHTML=(ready===false?'<p class="fnote neg">Salvo só neste aparelho: o banco ainda não foi atualizado para finanças.</p>':'')
     +chk.map(x=>`<button type="button" class="finline" data-f="fat" data-c="${x.c.id}" data-k="${x.k}"><span>${esc(x.c.nome)} fechou ${x.fecha===T?'hoje':dm(x.fecha)}: ${money(x.soma)}</span><b>Conferir</b></button>`).join('')
-    +{gastos,ganhos,resumo,cartoes,dividas,caixinhas}[tab](d);
+    +{gastos,ganhos,resumo,cartoes,dividas,caixinhas,analisar}[tab](d);
+  if(det&&document.querySelector('.ancert'))document.querySelector('.ancert').open=true;
 }
 const go=(e)=>{
   const b=e.target.closest('[data-f]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.f,d=b.dataset;
@@ -178,12 +185,22 @@ const go=(e)=>{
     if(rest.reduce((x,m)=>x+m.v,0)<0){toast('Não dá para apagar: a caixinha ficaria negativa. Apague a retirada antes.');render();return}
     o.shared?remove(d.p):save({...o,movs:rest});render();toast('Movimento apagado.');
   }
+  if(a==='ancard'){if(an.card!==d.id){anVez++;an=an.est==='pronto'?{...an,card:d.id,k:kDoPdf(live(d.id),an.r.venc)}:{est:'vazio',card:d.id}}render()}
+  if(a==='anpdf')$('finPdf').click();
+  if(a==='ansenha'&&$('anSenha').value){const s=$('anSenha').value;$('anSenha').value='';lerPdf(s)}
+  if(a==='ank'){an.k=addM(an.k,+d.n);render()}
+  if(a==='anadd')anAdd();
+  if(a==='anok'){const c=live(an.card),v=an.r.total!=null?an.r.total:an.r.soma;setFat(c,an.k,{ok:true,real:v});render();toast('Fatura conferida: '+money(v)+'.')}
   if(a==='card')openCard(live(d.id));
   if(a==='fat')openFat(live(d.c),d.k);
 };
 $('finHead').addEventListener('click',go);$('finBody').addEventListener('click',go);
+$('finBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='anSenha')$('finBody').querySelector('[data-f=ansenha]').click()});
 $('finBody').addEventListener('change',e=>{
-  const d=e.target.dataset;if(d.f!=='paid')return;const on=e.target.checked;
+  const d=e.target.dataset;
+  if(d.f==='ansel'){e.target.checked?an.fora.delete(+d.i):an.fora.add(+d.i);return render()}
+  if(d.f==='ancat'){an.cats[+d.i]=e.target.value;return render()}
+  if(d.f!=='paid')return;const on=e.target.checked;
   if(d.kind==='fat'){const[c,k]=d.id.split('|');setFat(live(c),k,{paga:on})}
   else if(d.kind==='div'){const o=live(d.id);addPay(o,falta(o),today());toast('Dívida quitada: '+o.desc+'.')}
   else{const o={...live(d.id)};if(d.kind==='fix')o.pagos={...o.pagos,[mes]:on};else o.pago=on;save(o)}
@@ -219,7 +236,7 @@ function openTx(o,m,tipo){
 <div class="two"><label><span id="fDtL"></span><input type="date" id="fDt" value="${date}"></label>
 <label>Categoria<select id="fC">${CATS[tx.tipo].map(c=>`<option${(o?o.cat:'Outros')===c?' selected':''}>${c}</option>`).join('')}</select></label></div>
 <div><button type="button" class="tgl" data-x="fixo">${g?'Gasto fixo, todo mês':'Ganho fixo, todo mês'}</button></div>
-${g?`<div><p class="info" style="margin-bottom:6px">Como pagou?</p><div class="chips" id="fP"></div></div><div id="fK"></div><label id="fNw">Parcelas<select id="fN">${Array.from({length:24},(_,i)=>`<option value="${i+1}"${(o&&o.parc||1)===i+1?' selected':''}>${i?i+1+' vezes':'À vista'}</option>`).join('')}</select></label>`:''}
+${g?`<div><p class="info" style="margin-bottom:6px">Como pagou?</p><div class="chips" id="fP"></div></div><div id="fK"></div><label id="fNw">Parcelas<select id="fN">${Array.from({length:Math.max(24,o&&o.parc||0)},(_,i)=>`<option value="${i+1}"${(o&&o.parc||1)===i+1?' selected':''}>${i?i+1+' vezes':'À vista'}</option>`).join('')}</select></label>`:''}
 <p class="info" id="fI"></p><p class="info err"></p>
 <div class="acts"><button class="btn" type="submit">Salvar</button><button class="btn alt" type="button" data-x="close">Cancelar</button>${o?delBtn('Apagar'):''}</div>`;
   show('tx');drawTx();if(!o)$('fV').focus();
@@ -238,7 +255,7 @@ function drawTx(){
     $('fK').innerHTML=usa?`<p class="info" style="margin-bottom:6px">Qual cartão?${cred?'':' (opcional)'}</p><div class="chips">${l.map(c=>chip('card',c.id,c.nome,tx.card===c.id)).join('')}<button type="button" data-x="newcard">+ Cartão</button></div>`:'';
     $('fNw').hidden=!cred||tx.fixo;
     const c=cred&&live(tx.card);
-    if(c&&date){const x=dueDate(c,keyOf(c,date)),n=tx.fixo?1:+$('fN').value,v=cents($('fV').value);info+=`${info?' ':''}${n>1?`${n} vezes${v>0?' de '+money(Math.floor(v/n)):''}, a primeira`:'Entra'} na fatura do ${c.nome} que vence ${dm(x)}.`}
+    if(c&&date){const og=tx.orig,x=dueDate(c,og&&og.fk&&og.card===tx.card&&og.data===date&&!tx.fixo?og.fk:keyOf(c,date)),n=tx.fixo?1:+$('fN').value,v=cents($('fV').value);info+=`${info?' ':''}${n>1?`${n} vezes${v>0?' de '+money(Math.floor(v/n)):''}, a primeira`:'Entra'} na fatura do ${c.nome} que vence ${dm(x)}.`}
   }
   $('fI').textContent=info;
 }
@@ -263,6 +280,7 @@ $('finTx').addEventListener('submit',e=>{
   else{Object.assign(n,{t:'tx',data:date,parc:g&&tx.pag==='credito'?+$('fN').value:1,ag:g&&tx.pag!=='credito'&&(date>today()||!!(o&&o.ag))})}
   if(o){
     n.created=o.created;
+    if(o.fk&&n.t==='tx'&&n.pag==='credito'&&n.card===o.card&&n.data===o.data)n.fk=o.fk;
     if(o.t==='fix'){
       if(n.t==='fix'){n.fim=o.fim&&o.fim>=n.inicio?o.fim:null;if(n.inicio<tx.m)n.inicio=tx.m;n.pagos=Object.fromEntries(Object.entries(o.pagos||{}).filter(([m])=>m>=tx.m))}
       // meses anteriores ficam como estavam; a mudança vale do mês editado em diante
@@ -271,7 +289,7 @@ $('finTx').addEventListener('submit',e=>{
   }
   save(n);
   let m=date.slice(0,7),msg=o?'Alterado.':g?'Gasto adicionado.':'Ganho adicionado.';
-  if(n.pag==='credito'){const c=live(card),x=fatura(c,keyOf(c,date));msg=`Fatura do ${c.nome} que vence ${dm(x.vence)}: ${money(x.v)}.`}
+  if(n.pag==='credito'){const c=live(card),x=fatura(c,n.t==='tx'?kOf(c,n):keyOf(c,date));msg=`Fatura do ${c.nome} que vence ${dm(x.vence)}: ${money(x.v)}.`}
   else if(m!==mes)msg+=' Está em '+mName(m)+'.';
   if(!o)tab=n.pag==='credito'?'cartoes':g?'gastos':'ganhos';
   closeForm();toast(msg);
@@ -438,6 +456,80 @@ $('finCx').addEventListener('submit',e=>{
   tab='caixinhas';closeForm();toast(cx?'Caixinha alterada.':'Caixinha criada.');
 });
 
+// --- analisar a fatura em PDF (leitor-fatura.js) ---
+// fica só na memória: o PDF e o que foi lido somem ao sair; só entra no app o que a pessoa adicionar
+let an={est:'vazio',card:null},anVez=0;
+const semAcento=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const PISTAS=[['Assinaturas',/netflix|spotify|prime ?video|amazon ?prime|disney|hbo|\bmax\b|youtube|globoplay|deezer|icloud|apple com|google one|microsoft|openai|chatgpt|claude|canva|assinatura|academia|smart ?fit/],['Comida',/ifood|ifd|rappi|restaur|lanch|pizza|burg|mc ?donald|bk\b|padaria|panif|cafe|sorvet|acai|churras|bar\b|sushi|subway/],['Mercado',/mercado(?! ?(livre|pago))|supermerc|atacad|assai|carrefour|hortifru|sacolao|acougue|pao de acucar/],['Transporte',/uber|\b99\b|99 ?(app|pop|taxi)|taxi|posto|combust|gasolin|ipiranga|shell|estaciona|pedagio|sem parar|metro|onibus|passagem/],['Saúde',/farmac|drogar|droga ?raia|drogasil|pague menos|hospital|clinica|laborat|odonto|dentista|medic/],['Contas',/energia|enel|cemig|copel|sabesp|saneamento|internet|telefon|\bvivo\b|\bclaro\b|\btim\b|seguro|iof|anuidade/],['Compras',/amazon|mercado ?livre|mercadolivre|shopee|shein|aliexpress|magalu|magazine|americanas|renner|riachuelo|c a modas|zara|nike|centauro|loja/],['Lazer',/cinema|cinemark|ingresso|steam|playstation|xbox|nintendo|hotel|airbnb|booking|decolar|latam|gol linhas|azul linhas/],['Casa',/leroy|ikea|tok ?stok|moveis|constru|condominio|aluguel/]];
+function catDe(desc){
+  const n=semAcento(desc),igual=all('tx').concat(all('fix')).filter(o=>o.tipo==='gasto'&&o.desc&&semAcento(o.desc)===n).sort((a,b)=>b.created-a.created)[0];
+  if(igual)return igual.cat;const p=PISTAS.find(([,re])=>re.test(n));return p?p[0]:'Outros';
+}
+// a fatura do app que corresponde ao PDF: pelo mês do vencimento ou, sem ele, a última que fechou
+function kDoPdf(c,venc){
+  if(venc)for(let n=0;n>-3;n--){const k=addM(venc.slice(0,7),n);if(dueDate(c,k).slice(0,7)===venc.slice(0,7))return k}
+  for(let n=1;n>-3;n--){const k=addM(today().slice(0,7),n);if(closeDate(c,k)<=today())return k}
+  return today().slice(0,7);
+}
+function comparar(c,k,r){
+  const x=fatura(c,k),livres=x.itens.slice(),certas=[],faltam=[];
+  const dias=(a,b)=>Math.abs(new Date(a)-new Date(b))/864e5;
+  // primeiro as de data mais próxima, para compras de mesmo valor não trocarem de par
+  const pares=[];r.compras.forEach((p,i)=>livres.forEach((a,j)=>{const m=a.o.parc>1&&p.de>1;if(Math.abs(a.v-p.v)<=(m?1:0)&&(p.de>1?a.o.t==='fix'||a.o.parc>1&&a.o.parc===p.de:true))pares.push([dias(a.date,p.data),i,j])}));
+  const ui=new Set(),uj=new Set();for(const[d,i,j]of pares.sort((a,b)=>a[0]-b[0]))if(!ui.has(i)&&!uj.has(j)){ui.add(i);uj.add(j);certas.push({p:r.compras[i],a:livres[j]})}
+  r.compras.forEach((p,i)=>{if(!ui.has(i))faltam.push({p,i})});
+  return{x,certas,faltam,sobram:livres.filter((_,j)=>!uj.has(j))};
+}
+async function lerPdf(senha){
+  const vez=++anVez,buf=an.buf;an={...an,est:'lendo',msg:''};render();
+  try{
+    const r=LEITOR.analisar(await LEITOR.ler(buf,senha),today());if(vez!==anVez)return;
+    if(!r.compras.length)an={...an,est:'erro',buf:null,msg:'Não encontrei compras neste PDF. Pode ser uma foto da fatura ou um formato que ainda não conheço.'};
+    else an={...an,est:'pronto',buf:null,r,k:kDoPdf(live(an.card),r.venc),fora:new Set(),cats:r.compras.map(p=>catDe(p.desc))};
+  }catch(e){
+    if(vez!==anVez)return;
+    if(e&&e.name==='PasswordException')an={...an,est:'senha',msg:senha?'Senha incorreta. Tente de novo.':''};
+    else an={...an,est:'erro',buf:null,msg:navigator.onLine===false?'Você está sem internet. Conecte para abrir o leitor de PDF.':'Não consegui abrir este arquivo. Veja se é o PDF da fatura.'};
+  }
+  render();if(an.est==='senha'&&$('anSenha'))$('anSenha').focus();
+}
+$('finPdf').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||!live(an.card))return;
+  if(f.size>25e6){an={...an,est:'erro',msg:'Este arquivo é grande demais para uma fatura.'};return render()}
+  const vez=++anVez,buf=await f.arrayBuffer();if(vez!==anVez)return;an={est:'lendo',card:an.card,buf};lerPdf();
+});
+function analisar(){
+  const l=cards();if(!l.length)return'<p class="empty">Cadastre um cartão primeiro. Toque no + e escolha Cartão.</p>';
+  if(!l.some(c=>c.id===an.card))an={est:'vazio',card:l.length===1?l[0].id:null};
+  const c=live(an.card),chips=l.length>1||!c?`<h2>De qual cartão?</h2><div class="chips anc">${l.map(x=>`<button type="button" data-f="ancard" data-id="${x.id}" aria-pressed="${x.id===an.card}">${esc(x.nome)}</button>`).join('')}</div>`:`<h2>Fatura do ${esc(c.nome)}</h2>`;
+  const pdf=t=>`<button type="button" class="btn${an.est==='pronto'?' alt':''}" data-f="anpdf"${c?'':' disabled'}>${t}</button>`;
+  if(an.est==='lendo')return chips+'<p class="fnote">Lendo a fatura…</p>';
+  if(an.est==='senha')return chips+`<p class="fnote">Este PDF tem senha. Muitos bancos usam os primeiros números do CPF.</p><div class="ansenha"><input type="password" id="anSenha" autocomplete="off" placeholder="Senha do PDF" aria-label="Senha do PDF"><button type="button" class="btn" data-f="ansenha">Abrir</button></div>${an.msg?`<p class="fnote neg">${an.msg}</p>`:''}<p class="fnote">A senha não fica guardada.</p>`;
+  if(an.est!=='pronto')return chips+(an.msg?`<p class="fnote neg">${an.msg}</p>`:'')+`<div class="acts" style="margin-top:14px">${pdf('Escolher PDF da fatura')}</div><p class="fnote">O app lê as compras e compara com o que você lançou. O PDF é lido aqui no aparelho: não é enviado nem guardado.</p>`;
+  const r=an.r,{x,certas,faltam,sobram}=comparar(c,an.k,r),soma=r.soma,tot=r.total!=null?r.total:soma,dif=tot-x.soma,sel=faltam.filter(f=>!an.fora.has(f.i));
+  const cat={};r.compras.forEach((p,i)=>{const ct=certas.find(z=>z.p===p),k=ct?ct.a.o.cat:an.cats[i];cat[k]=(cat[k]||0)+p.v});
+  const cats=Object.entries(cat).sort((a,b)=>b[1]-a[1]),max=Math.max(1,...cats.map(z=>z[1]));
+  const plin=p=>`${dm(p.data)}${p.de>1?` · parcela ${p.n}/${p.de}`:''}`;
+  const conf=x.ok&&x.v===tot;
+  return chips+`<div class="anmes"><button type="button" data-f="ank" data-n="-1" aria-label="Fatura anterior">‹</button><b>Vence ${dm(x.vence)}/${x.vence.slice(0,4)}</b><button type="button" data-f="ank" data-n="1" aria-label="Próxima fatura">›</button></div>
+<div class="frow"><span>${r.total!=null?'Total no PDF':'Soma das compras do PDF'}</span><b>${money(tot)}</b></div>
+<div class="frow"><span>Lançado no app</span><b>${money(x.soma)}</b></div>
+<div class="frow"><span>${dif?'Diferença':'Bateu certinho'}</span><b class="${dif?'neg':'posi'}">${money(dif)}</b></div>
+${r.total!=null&&r.total!==soma?`<p class="fnote">As compras que consegui ler somam ${money(soma)}. ${soma<r.total?'Pode ter juros, saldo anterior ou alguma compra que não reconheci.':'Pode ter alguma linha a mais.'} Confira com o PDF.</p>`:''}
+${faltam.length?`<h2>Na fatura, mas não no app (${faltam.length})</h2>${faltam.map(({p,i})=>`<div class="frow"><input type="checkbox" class="ck" data-f="ansel" data-i="${i}" ${an.fora.has(i)?'':'checked'} aria-label="Adicionar ${esc(p.desc)}"><span>${esc(p.desc)}<small>${plin(p)}</small><select data-f="ancat" data-i="${i}" aria-label="Categoria de ${esc(p.desc)}">${CATS.gasto.map(k=>`<option${an.cats[i]===k?' selected':''}>${k}</option>`).join('')}</select></span><b>${money(p.v)}</b></div>`).join('')}<div class="acts" style="margin:12px 0"><button type="button" class="btn" data-f="anadd"${sel.length?'':' disabled'}>${sel.length?`Adicionar ${sel.length} · ${money(sel.reduce((a,f)=>a+f.p.v,0))}`:'Escolha o que adicionar'}</button></div>`:'<p class="fnote">Todas as compras lidas já estão no app.</p>'}
+${sobram.length?`<h2>No app, mas não na fatura (${sobram.length})</h2><p class="fnote">Pode ter ido para outra fatura ou estar com o valor diferente. Toque para corrigir.</p>${sobram.map(i=>txRow(i.o,i.v,i.date,i.m,i.label==='fixo'?'':i.label&&'parcela '+i.label,true)).join('')}`:''}
+${certas.length?`<details class="ancert"><summary>Certas nos dois lados (${certas.length})</summary>${certas.map(({p,a})=>`<div class="frow"><span>${esc(nameOf(a.o))}<small>${plin(p)} · ${esc(p.desc)}</small></span><b>${money(p.v)}</b></div>`).join('')}</details>`:''}
+${r.estornos.length?`<h2>Estornos e créditos</h2>${r.estornos.map(p=>`<div class="frow"><span>${esc(p.desc)}<small>${plin(p)}</small></span><b>${money(-p.v)}</b></div>`).join('')}`:''}
+<h2>Onde mais gastou nesta fatura</h2>${cats.map(([k,v])=>`<div class="cat"><div><span>${esc(k)}</span><b>${money(v)}</b></div><div class="bar"><i style="width:${v/max*100}%"></i></div></div>`).join('')}
+<div class="acts" style="margin-top:18px">${conf?'<p class="fnote posi">Fatura conferida.</p>':`<button type="button" class="btn" data-f="anok">Usar ${money(tot)} como valor da fatura</button>`}${pdf('Outro PDF')}</div>`;
+}
+function anAdd(){
+  const c=live(an.card),{faltam}=comparar(c,an.k,an.r),l=faltam.filter(f=>!an.fora.has(f.i));let t=Date.now();if(!l.length)return;
+  // fk prende a compra na fatura do PDF, mesmo que a data caia em outro ciclo; parcela 2/3 começa na fatura anterior
+  for(const{p,i}of l)save({id:uid(),t:'tx',tipo:'gasto',v:p.v*p.de,desc:p.desc,cat:an.cats[i],created:t++,pag:'credito',card:c.id,data:p.data,parc:p.de,ag:false,fk:addM(an.k,1-p.n)});
+  render();toast(l.length===1?'1 compra adicionada.':l.length+' compras adicionadas.');
+}
+
 // --- guardar e sincronizar (mesma regra das metas: vale a versão mais nova) ---
 function saveLocal(){if(key){setJ(key,it);setJ(key+'-pend',[...pend])}}
 function put(o){o.upd=Date.now();it[o.id]=o;pend.add(o.id);saveLocal();clearTimeout(timer);timer=setTimeout(flush,400)}
@@ -479,10 +571,10 @@ function part(p){
 }
 $('appNav').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;part(b.dataset.p);scrollTo(0,0);if(b.dataset.p==='fin'){render();pull()}});
 window.FIN={
-  start(c){code=c;key='bm-'+c+'-fin';it=getJ(key,{})||{};pend=new Set(getJ(key+'-pend',[]));ready=null;boxOk=null;mes=today().slice(0,7);tab='resumo';open=new Set();render();pull()},
-  stop(){code=null;key=null;it={};pend=new Set();menu(false);back=false;show(null);$('finBody').innerHTML='';part('metas')},
+  start(c){anVez++;an={est:'vazio',card:null};code=c;key='bm-'+c+'-fin';it=getJ(key,{})||{};pend=new Set(getJ(key+'-pend',[]));ready=null;boxOk=null;mes=today().slice(0,7);tab='resumo';open=new Set();render();pull()},
+  stop(){anVez++;an={est:'vazio',card:null};code=null;key=null;it={};pend=new Set();menu(false);back=false;show(null);$('finBody').innerHTML='';part('metas')},
   pull,pending:()=>pend.size,
-  _test:{keyOf,fatura,month,closeDate,dueDate,items:()=>it}
+  _test:{keyOf,fatura,comparar,month,closeDate,dueDate,items:()=>it}
 };
 part(getJ('bm-parte','metas')==='fin'?'fin':'metas');
 if(BM.session())FIN.start(BM.session());

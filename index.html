@@ -158,6 +158,10 @@ h2{font:800 15px Nunito,sans-serif;color:var(--red);margin:0 0 6px}
 #shareOpts .tag{white-space:normal}
 #sPeople button[aria-pressed=true]{background:#9b5de5;border-color:#9b5de5;color:#fff}
 .shr{display:inline-flex;align-items:center;gap:3px;color:#9b5de5;white-space:nowrap}
+.anc{margin:8px 0}.anc button[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}.anmes{display:flex;align-items:center;gap:6px;margin:10px 0 0 -10px}.anmes b{min-width:150px;text-align:center}.anmes button{width:44px;height:44px;border:0;background:none;color:var(--ink);font:800 24px/1 Nunito,sans-serif;cursor:pointer}
+.ansenha{display:flex;gap:8px}.ansenha input{flex:1;min-width:0;font:16px Nunito,sans-serif;min-height:44px;padding:6px 10px;border:1.5px solid var(--mut);border-radius:10px;background:var(--card);color:var(--ink)}
+#finBody select{display:block;margin:6px 0 2px;font:700 16px Nunito,sans-serif;min-height:40px;max-width:100%;padding:4px 8px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}#finBody .btn:disabled{opacity:.45}
+.ancert{margin-top:18px}.ancert summary{min-height:44px;font-weight:700;color:var(--mut);cursor:pointer;line-height:44px}
 /* duas partes: Metas (amarelo) e Finanças (verde) */
 body.fin{--pad:#69db7c}
 body.fin #metasHead,body.fin #metasMain,body:not(.fin) #finHead,body:not(.fin) #finMain,body:not(.fin) #finTools,body.out #finTools,body.out #appNav,body.fopen #finTools{display:none}
@@ -170,7 +174,7 @@ body.fin #metasHead,body.fin #metasMain,body:not(.fin) #finHead,body:not(.fin) #
 #finAdd{width:60px;height:60px;font-size:34px;transition:transform .2s}#finAdd[aria-expanded=true]{transform:rotate(45deg)}
 #finMenu .mi{font:800 24px/1 Nunito,sans-serif}
 #finVeil{position:fixed;inset:0;background:#0006;z-index:40}
-#finMes{display:flex;align-items:center;gap:6px;margin:0 0 0 -10px}#finPills{gap:8px;margin:10px 0 12px}#finPills button{flex:1 1 0;padding:8px 4px;border-radius:12px;background:#ffffff59;font-size:15px}#finPills button[aria-selected=true]{background:var(--bg)}
+#finMes{display:flex;align-items:center;gap:6px;margin:0 0 0 -10px}#finPills{gap:6px;margin:10px 0 12px}#finPills button{flex:1 0 auto;padding:8px 5px;border-radius:12px;background:#ffffff59;font-size:14px}#finPills button[aria-selected=true]{background:var(--bg)}
 #finMes b{min-width:180px;text-align:center;font-size:18px}
 #finMes button{width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--padink);font:800 26px/1 Nunito,sans-serif;cursor:pointer}
 #finTabs button{flex:1 1 0;padding:10px 4px}.divida{margin-bottom:14px}.frow small.conj{color:#9b5de5;font-weight:800}.divida>.frow{border:0}.divida>.bar{margin:0 0 8px}
@@ -274,7 +278,7 @@ button.frow{cursor:pointer}.frow>span:first-of-type{flex:1;overflow-wrap:anywher
 </div></main>
 <header id="finHead"><div class="wrap">
 <div class="top"><div id="finMes"><button type="button" data-f="mes" data-n="-1" aria-label="Mês anterior">‹</button><b id="finMesTxt"></b><button type="button" data-f="mes" data-n="1" aria-label="Próximo mês">›</button></div><button type="button" class="menubtn" id="finMenuBtn" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
-<nav role="tablist" id="finPills" aria-label="Cartões, dívidas e caixinhas"></nav>
+<nav role="tablist" id="finPills" aria-label="Cartões, dívidas, caixinhas e analisar fatura"></nav>
 <nav role="tablist" id="finTabs" aria-label="Gastos, ganhos e resumo"></nav>
 </div></header>
 <main id="finMain"><div class="wrap sheet" id="finBody"></div></main>
@@ -288,6 +292,7 @@ button.frow{cursor:pointer}.frow>span:first-of-type{flex:1;overflow-wrap:anywher
 <button type="button" data-n="card"><span><b>Cartão</b><small>Com o dia que fecha e o dia que vence</small></span><span class="mi rec"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18"/></svg></span></button>
 </div>
 </div>
+<input type="file" id="finPdf" accept="application/pdf,.pdf" hidden>
 <div id="finVeil" hidden></div>
 <form class="fbox" id="finTx" hidden novalidate></form>
 <form class="fbox" id="finCard" hidden novalidate></form>
@@ -824,6 +829,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 addEventListener('online',()=>{pull();flush()});
 }
 </script>
-<script src="financas.js?v=4"></script>
+<script src="leitor-fatura.js?v=1"></script>
+<script src="financas.js?v=5"></script>
 </body>
 </html>
