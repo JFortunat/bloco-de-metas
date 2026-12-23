@@ -41,14 +41,14 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 nav button span{font-weight:600;opacity:.7;margin-left:4px}
 main{padding:0 16px calc(220px + env(safe-area-inset-bottom));background:repeating-linear-gradient(var(--bg) 0 47px,var(--line) 47px 48px)}
 .sheet{border-left:2px solid var(--red);padding:18px 0 0 18px;min-height:60vh}
-#tools{position:fixed;z-index:30;right:calc(16px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column-reverse;align-items:center;gap:12px}
+#tools{position:fixed;z-index:30;right:calc(16px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column-reverse;align-items:flex-end;gap:12px}
 .fab{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:800 28px/1 Nunito,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 4px 14px #0004}
 #addBtn{width:60px;height:60px;font-size:34px;transition:transform .2s}
 #addBtn[aria-expanded=true]{transform:rotate(45deg)}
 #tools{z-index:45}body.composing #tools{display:none}
-#addMenu{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
-#addMenu button{display:flex;align-items:center;gap:12px;text-align:right;border:0;background:var(--card);color:var(--ink);font:800 15px/1.2 Nunito,sans-serif;padding:6px 6px 6px 16px;border-radius:30px;min-height:52px;box-shadow:0 4px 14px #0005;cursor:pointer}
-#addMenu small{display:block;font-weight:600;color:var(--mut);font-size:12px;margin-top:2px}
+#addMenu,#finMenu{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+#addMenu button,#finMenu button{display:flex;align-items:center;gap:12px;text-align:right;border:0;background:var(--card);color:var(--ink);font:800 15px/1.2 Nunito,sans-serif;padding:6px 6px 6px 16px;border-radius:30px;min-height:52px;box-shadow:0 4px 14px #0005;cursor:pointer}
+#addMenu small,#finMenu small{display:block;font-weight:600;color:var(--mut);font-size:12px;margin-top:2px}
 .mi{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
 .mi.multi{background:var(--pad);color:var(--padink)}.mi.qty{background:var(--ok);color:#fff}.mi.rec{background:var(--rec);color:#fff}
 #qtyOpts{margin-top:12px;padding-top:12px;border-top:1.5px dashed var(--line)}
@@ -158,6 +158,45 @@ h2{font:800 15px Nunito,sans-serif;color:var(--red);margin:0 0 6px}
 #shareOpts .tag{white-space:normal}
 #sPeople button[aria-pressed=true]{background:#9b5de5;border-color:#9b5de5;color:#fff}
 .shr{display:inline-flex;align-items:center;gap:3px;color:#9b5de5;white-space:nowrap}
+/* duas partes: Metas (amarelo) e Finanças (verde) */
+body.fin{--pad:#69db7c}
+body.fin #metasHead,body.fin #metasMain,body:not(.fin) #finHead,body:not(.fin) #finMain,body:not(.fin) #finTools,body.out #finTools,body.out #appNav,body.fopen #finTools{display:none}
+#appNav{position:fixed;z-index:35;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:6px 16px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1.5px solid var(--line)}
+#appNav button{flex:0 1 200px;min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--mut);font:800 15px Nunito,sans-serif;cursor:pointer}
+#appNav button[aria-current=true]{background:var(--pad);color:var(--padink)}
+#appNav i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
+#tools,#finTools{bottom:calc(74px + env(safe-area-inset-bottom))}
+#finTools{position:fixed;z-index:45;right:calc(16px + env(safe-area-inset-right));display:flex;flex-direction:column-reverse;align-items:flex-end;gap:12px}
+#finAdd{width:60px;height:60px;font-size:34px;transition:transform .2s}#finAdd[aria-expanded=true]{transform:rotate(45deg)}
+#finMenu .mi{font:800 24px/1 Nunito,sans-serif}
+#finVeil{position:fixed;inset:0;background:#0006;z-index:40}
+#finMes{display:flex;align-items:center;gap:6px;margin:0 0 0 -10px}#finPills{gap:8px;margin:10px 0 12px}#finPills button{flex:1 1 0;padding:8px 4px;border-radius:12px;background:#ffffff59;font-size:15px}#finPills button[aria-selected=true]{background:var(--bg)}
+#finMes b{min-width:180px;text-align:center;font-size:18px}
+#finMes button{width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--padink);font:800 26px/1 Nunito,sans-serif;cursor:pointer}
+#finTabs button{flex:1 1 0;padding:10px 4px}.divida{margin-bottom:14px}.frow small.conj{color:#9b5de5;font-weight:800}.divida>.frow{border:0}.divida>.bar{margin:0 0 8px}
+#finTabs button span{display:block;margin:2px 0 0;opacity:1;font-size:15px;font-weight:800;white-space:nowrap}
+#finTabs .neg{color:#a4161a}#finTabs [aria-selected=true] .neg{color:var(--red)}
+.neg{color:var(--red)}.posi{color:var(--ok)}
+.fbox{position:fixed;z-index:50;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 32px - env(safe-area-inset-top));overflow:auto;box-shadow:0 20px 50px #0005;background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:14px;display:grid;gap:12px}
+.fbox h2{color:var(--ink);font-size:18px;margin:0}
+.fbox input,.fbox select{width:100%;font:16px Nunito,sans-serif;min-height:44px;padding:6px 10px;border:1.5px solid var(--mut);border-radius:10px;background:var(--bg);color:var(--ink)}
+.fbox input.big{font-size:26px;font-weight:800;min-height:56px}
+.fbox label{display:grid;gap:4px;font-size:14px;font-weight:700;color:var(--mut)}
+.fbox .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fbox .acts{margin:0}.fbox>.acts:last-child{position:sticky;bottom:-14px;margin-bottom:-14px;padding:10px 0 14px;background:var(--card)}.fbox .info{font-size:14px;font-weight:700;color:var(--mut);margin:0}.fbox .err{color:var(--red)}
+.fbox .chips button[aria-pressed=true],.fbox .tgl[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.frow{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:16px Nunito,sans-serif;text-align:left}
+button.frow{cursor:pointer}.frow>span:first-of-type{flex:1;overflow-wrap:anywhere}.frow b{white-space:nowrap}
+.frow small{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+.frow small.neg{color:var(--red)}#finMain{background:var(--bg);padding-bottom:0}#finBody{box-sizing:border-box;min-height:calc(100dvh - 193px - env(safe-area-inset-top));padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.finline{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-bottom:8px;padding:0;border:0;background:none;color:var(--ink);font:700 14px Nunito,sans-serif;text-align:left;cursor:pointer}
+.finline::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--red)}.finline span{flex:1}.finline b{text-decoration:underline;text-underline-offset:3px}
+.fnote{font-size:14px;font-weight:600;color:var(--mut);margin:10px 0}
+#finBody h2{color:var(--mut);margin:22px 0 2px}#finBody h2:first-child{margin-top:0}
+.saldo{font:700 34px/1.1 Kalam,cursive}
+.cat{padding:6px 0}.cat div{display:flex;justify-content:space-between;font-size:15px}.cat .bar{margin:4px 0 0}
+.cartao{margin-bottom:26px}.cartao .frow.head{border-bottom:2px solid var(--ink)}
+.fitens{margin:0 0 6px 14px;padding-left:12px;border-left:2px dashed var(--line)}.fitens .frow{min-height:40px;font-size:15px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -171,17 +210,19 @@ h2{font:800 15px Nunito,sans-serif;color:var(--red);margin:0 0 6px}
 <span id="loginMsg"></span>
 </form>
 </section>
-<header><div class="wrap">
-<div class="top"><h1 id="who">Bloco de metas</h1><button type="button" class="menubtn" id="menuBtn" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="appMenu"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
 <div id="appMenu" hidden>
 <p id="syncInfo">Carregando…</p>
 <button type="button" id="syncNow">Atualizar agora</button>
 <button type="button" id="logout">Sair deste aparelho (trocar de pessoa)</button>
 </div>
+<div id="veil" hidden></div>
+<div id="toast" role="status" hidden></div>
+<header id="metasHead"><div class="wrap">
+<div class="top"><h1 id="who">Bloco de metas</h1><button type="button" class="menubtn" id="menuBtn" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="appMenu"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
 <p id="sub">Metas do dia, da semana, do mês e do ano.</p>
 <nav role="tablist" id="tabs"></nav>
 </div></header>
-<main><div class="wrap sheet">
+<main id="metasMain"><div class="wrap sheet">
 <div id="tools">
 <button class="fab" id="addBtn" type="button" aria-label="Adicionar meta" title="Adicionar meta" aria-expanded="false" aria-controls="addMenu">+</button>
 <div id="addMenu" hidden>
@@ -189,8 +230,6 @@ h2{font:800 15px Nunito,sans-serif;color:var(--red);margin:0 0 6px}
 <button type="button" data-m="multi"><span><b>Meta com etapas</b><small>Vários itens, com ou sem quantidade</small></span><span class="mi multi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h9M4 12h9M4 18h6M18 13v8M14 17h8"/></svg></span></button>
 </div>
 </div>
-<div id="veil" hidden></div>
-<div id="toast" role="status" hidden></div>
 <form id="add" hidden novalidate>
 <div class="row"><span class="ck ghost" id="mainMark"></span><input type="text" id="newText" placeholder="Nova meta…" aria-label="Nova meta" autocomplete="off"></div>
 <ul id="newSubs" class="subs"></ul>
@@ -233,6 +272,29 @@ h2{font:800 15px Nunito,sans-serif;color:var(--red);margin:0 0 6px}
 <button class="btn alt" id="clear" type="button">Limpar concluídas</button>
 </div>
 </div></main>
+<header id="finHead"><div class="wrap">
+<div class="top"><div id="finMes"><button type="button" data-f="mes" data-n="-1" aria-label="Mês anterior">‹</button><b id="finMesTxt"></b><button type="button" data-f="mes" data-n="1" aria-label="Próximo mês">›</button></div><button type="button" class="menubtn" id="finMenuBtn" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+<nav role="tablist" id="finPills" aria-label="Cartões, dívidas e caixinhas"></nav>
+<nav role="tablist" id="finTabs" aria-label="Gastos, ganhos e resumo"></nav>
+</div></header>
+<main id="finMain"><div class="wrap sheet" id="finBody"></div></main>
+<div id="finTools">
+<button class="fab" id="finAdd" type="button" aria-label="Adicionar" title="Adicionar" aria-expanded="false" aria-controls="finMenu">+</button>
+<div id="finMenu" hidden>
+<button type="button" data-n="gasto"><span><b>Gasto</b><small>Compra, conta ou gasto fixo</small></span><span class="mi" style="background:var(--red);color:#fff">−</span></button>
+<button type="button" data-n="ganho"><span><b>Ganho</b><small>Salário, venda, extra</small></span><span class="mi" style="background:var(--ok);color:#fff">+</span></button>
+<button type="button" data-n="cx"><span><b>Caixinha</b><small>Guardar dinheiro para um objetivo</small></span><span class="mi" style="background:#ffd43b;color:#1a1a1a"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v10H4zM8 6h8M12 10v4"/></svg></span></button>
+<button type="button" data-n="div"><span><b>Dívida</b><small>Com prazo, pague aos poucos</small></span><span class="mi" style="background:var(--pad);color:var(--padink)">$</span></button>
+<button type="button" data-n="card"><span><b>Cartão</b><small>Com o dia que fecha e o dia que vence</small></span><span class="mi rec"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18"/></svg></span></button>
+</div>
+</div>
+<div id="finVeil" hidden></div>
+<form class="fbox" id="finTx" hidden novalidate></form>
+<form class="fbox" id="finCard" hidden novalidate></form>
+<form class="fbox" id="finFat" hidden novalidate></form>
+<form class="fbox" id="finDiv" hidden novalidate></form>
+<form class="fbox" id="finCx" hidden novalidate></form>
+<div id="appNav"><button type="button" data-p="metas">Metas</button><button type="button" data-p="fin">Finanças<i id="finDot" hidden></i></button></div>
 <script src="config.js"></script>
 <script>
 {
@@ -499,7 +561,7 @@ $('addMenu').addEventListener('click',e=>{const b=e.target.closest('[data-m]');i
 // menu do app (topo)
 function closeAppMenu(){$('appMenu').hidden=true;$('menuBtn').setAttribute('aria-expanded',false);if(mode===null&&$('addMenu').hidden)$('veil').hidden=true;const b=$('logout');delete b.dataset.sure;b.textContent='Sair deste aparelho (trocar de pessoa)'}
 $('menuBtn').addEventListener('click',()=>{if(!$('appMenu').hidden)return closeAppMenu();$('appMenu').hidden=false;$('veil').hidden=false;$('menuBtn').setAttribute('aria-expanded',true)});
-$('syncNow').addEventListener('click',()=>{status('Atualizando…');loadPeople();pull();flush()});
+$('syncNow').addEventListener('click',()=>{status('Atualizando…');loadPeople();pull();flush();window.FIN&&FIN.pull()});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('addMenu').hidden){closeMenu();$('addBtn').focus()}else if(!$('appMenu').hidden){closeAppMenu();$('menuBtn').focus()}});
 $('cancel').addEventListener('click',closeComposer);
 $('recType').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRType(b.dataset.r)});
@@ -722,9 +784,10 @@ function startSession(c,name){
   people=getJ(cacheKey+'-people',[])||[];me=(people.find(p=>p.eu)||{}).id||null;canShare=null;
   $('who').textContent=name?'Metas de '+name.split(' ')[0]:'Bloco de metas';
   document.body.classList.remove('out');
-  render();status('Carregando…');pull();
+  render();status('Carregando…');pull();window.FIN&&FIN.start(c,name);
 }
 function logout(silent){
+  window.FIN&&FIN.stop();
   try{localStorage.removeItem('bm-code');localStorage.removeItem('bm-name')}catch(e){}
   code=null;cacheKey=null;goals={};pending=new Set();people=[];me=null;canShare=null;closeAppMenu();
   document.body.classList.add('out');$('code').value='';
@@ -742,9 +805,12 @@ $('loginForm').addEventListener('submit',async e=>{
 });
 $('logout').addEventListener('click',e=>{
   const b=e.currentTarget;
-  if(sendable().length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Há metas ainda não enviadas. Toque de novo para sair mesmo assim.';return}
+  if((sendable().length||(window.FIN&&FIN.pending()))&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Há dados ainda não enviados. Toque de novo para sair mesmo assim.';return}
   logout();
 });
+
+// o que a parte de finanças (financas.js) usa daqui
+window.BM={others:()=>others(),me:()=>me,pName:id=>pName(id),rpc,getJ,setJ,esc,toast,parseNum,uid,ds,parse,addDays,today,MES,session:()=>code};
 
 // --- início ---
 {
@@ -758,5 +824,6 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 addEventListener('online',()=>{pull();flush()});
 }
 </script>
+<script src="financas.js?v=1"></script>
 </body>
 </html>
