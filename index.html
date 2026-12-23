@@ -145,6 +145,13 @@ h2{font:800 15px Nunito,sans-serif;color:var(--red);margin:0 0 6px}
 .toggles{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .tgl{display:inline-flex;align-items:center;gap:6px;font:700 14px Nunito,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--mut);background:transparent;color:var(--ink);cursor:pointer}
 .tgl[aria-pressed=true]{background:var(--rec);border-color:var(--rec);color:#fff}
+#tQty[aria-pressed=true],.qt[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.qt{flex:none;min-height:36px;padding:0 10px;border-radius:18px;border:1.5px solid var(--mut);background:transparent;color:var(--mut);font:700 13px Nunito,sans-serif;cursor:pointer}
+.sq{display:flex;align-items:center;gap:8px;margin:0 0 8px 32px;font-size:14px;font-weight:600;flex:1 1 100%}
+#newSubs .sq input,.subs form .sq input{flex:1 1 0;min-width:0}
+.subs form .sq{margin:0}
+.sub .qinfo,.sub .qbar{margin-left:32px}.sub .qlog{margin-left:32px}
+.sub.done .qlog .t{text-decoration:none}
 #tShare[aria-pressed=true]{background:#9b5de5;border-color:#9b5de5}
 #shareOpts{margin-top:12px;padding-top:12px;border-top:1.5px dashed var(--line);display:grid;gap:8px}
 #shareOpts .lbl{font-weight:700;font-size:14px}
@@ -179,8 +186,7 @@ h2{font:800 15px Nunito,sans-serif;color:var(--red);margin:0 0 6px}
 <button class="fab" id="addBtn" type="button" aria-label="Adicionar meta" title="Adicionar meta" aria-expanded="false" aria-controls="addMenu">+</button>
 <div id="addMenu" hidden>
 <button type="button" data-m="simple"><span><b>Meta simples</b><small>Uma tarefa para marcar</small></span><span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span></button>
-<button type="button" data-m="multi"><span><b>Meta com etapas</b><small>Vários itens para marcar</small></span><span class="mi multi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h9M4 12h9M4 18h6M18 13v8M14 17h8"/></svg></span></button>
-<button type="button" data-m="qty"><span><b>Meta com quantidade</b><small>Ex.: juntar R$ 10.000, ler 5 livros</small></span><span class="mi qty"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 20V14M12 20V9M19 20V4"/></svg></span></button>
+<button type="button" data-m="multi"><span><b>Meta com etapas</b><small>Vários itens, com ou sem quantidade</small></span><span class="mi multi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h9M4 12h9M4 18h6M18 13v8M14 17h8"/></svg></span></button>
 </div>
 </div>
 <div id="veil" hidden></div>
@@ -188,11 +194,12 @@ h2{font:800 15px Nunito,sans-serif;color:var(--red);margin:0 0 6px}
 <form id="add" hidden novalidate>
 <div class="row"><span class="ck ghost" id="mainMark"></span><input type="text" id="newText" placeholder="Nova meta…" aria-label="Nova meta" autocomplete="off"></div>
 <ul id="newSubs" class="subs"></ul>
-<div id="qtyOpts" class="opt" hidden>Chegar a <input type="text" id="qTarget" inputmode="decimal" placeholder="10000" aria-label="Quantidade a alcançar" autocomplete="off"> <input type="text" id="qUnit" placeholder="reais, livros…" aria-label="Unidade" autocomplete="off"></div>
 <div class="toggles">
+<button type="button" class="tgl" id="tQty" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 20V14M12 20V9M19 20V4"/></svg> Quantidade</button>
 <button type="button" class="tgl" id="tRep" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg> Repetir</button>
 <button type="button" class="tgl" id="tShare" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.4 0 4.2 1.6 4.6 4.5"/></svg> Conjunta</button>
 </div>
+<div id="qtyOpts" class="opt" hidden>Chegar a <input type="text" id="qTarget" inputmode="decimal" placeholder="10000" aria-label="Quantidade a alcançar" autocomplete="off"> <input type="text" id="qUnit" placeholder="reais, livros…" aria-label="Unidade" autocomplete="off"></div>
 <div id="shareOpts" hidden><span class="lbl">Dividir com:</span><div class="chips" id="sPeople"></div><span class="tag">Ela aparece para vocês dois. O que um marcar aparece para o outro.</span></div>
 <div id="recOpts" hidden>
 <div class="seg" id="recType">
@@ -315,24 +322,27 @@ const recPeriod=g=>{const t=(g.rule||{}).type;return t==='weekly'?'semana':t==='
 const logKey=(g,d=new Date())=>pkey(recPeriod(g),d);
 function view(g,key=logKey(g)){
   if(!isRec(g))return g;
-  const l=(g.log||{})[key];
-  const v={...g,done:g.multi?false:l===true,subs:g.subs.map(s=>({...s,done:!!(l&&typeof l==='object'&&l[s.id])}))};
-  if(g.qty)v.qty={...g.qty,entries:(g.qty.entries||[]).filter(e=>logKey(g,parse(e.at))===key)};
+  const l=(g.log||{})[key],only=q=>({...q,entries:(q.entries||[]).filter(e=>logKey(g,parse(e.at))===key)});
+  const v={...g,done:g.multi?false:l===true,subs:g.subs.map(s=>s.qty?{...s,qty:only(s.qty)}:{...s,done:!!(l&&typeof l==='object'&&l[s.id])})};
+  if(g.qty)v.qty=only(g.qty);
   return v;
 }
-// metas com quantidade: g.qty={target,unit,entries:[{id,v,note,at}]}
+// quantidade, na meta (g.qty) ou numa etapa (sub.qty): {target,unit,entries:[{id,v,note,at}]}
 const qSum=g=>(g.qty.entries||[]).reduce((a,e)=>a+(+e.v||0),0);
 const isMoney=u=>/^(r\$|reais|real|dinheiro)$/i.test((u||'').trim());
 const fmtN=n=>(+n).toLocaleString('pt-BR',{maximumFractionDigits:2});
 const fmtQ=(n,u)=>isMoney(u)?'R$ '+(+n).toLocaleString('pt-BR',n%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{}):fmtN(n);
 function parseNum(s){
   s=String(s||'').trim().replace(/\s/g,'').replace(/^r\$/i,'');
+  let k=1;const m=s.match(/(k|mil)$/i);if(m){k=1000;s=s.slice(0,-m[0].length)}// 10k, 10 mil
   if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
   else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
-  return s===''?NaN:Number(s);
+  return s===''?NaN:Number(s)*k;
 }
 const qTag=g=>`${fmtQ(qSum(g),g.qty.unit)} de ${fmtQ(g.qty.target,g.qty.unit)}${isMoney(g.qty.unit)||!g.qty.unit?'':' '+esc(g.qty.unit)}`;
-const isDone=g=>g.qty?qSum(g)>=g.qty.target:g.multi?(g.subs.length>0&&g.subs.every(s=>s.done)):!!g.done;
+const subDone=s=>s.qty?qSum(s)>=s.qty.target:!!s.done;
+const newQty=(t,u)=>{const n=parseNum(t);return n>0?{target:n,unit:u.trim(),entries:[]}:null};
+const isDone=g=>g.qty?qSum(g)>=g.qty.target:g.multi?(g.subs.length>0&&g.subs.every(subDone)):!!g.done;
 const live=g=>!isRec(g)&&!g.dropped;
 function tabList(k){
   const all=vals();
@@ -381,7 +391,7 @@ function textCell(id,text,label){
   return editing===id?`<input class="edit" data-a="edit" value="${esc(text)}" aria-label="Editar ${label}">`:`<span class="t" data-a="startEdit" title="Clique para editar">${esc(text)}</span>`;
 }
 function goalHtml(g,manage){
-  const d=!manage&&isDone(g),sd=g.subs.filter(s=>s.done).length;
+  const d=!manage&&isDone(g),sd=g.subs.filter(subDone).length;
   const mark=manage?`<span class="ico" title="Meta que se repete">${REC_ICO}</span>`:`<input type="checkbox" class="ck" data-a="toggle" ${d?'checked':''} ${g.multi?'disabled title="Marque os itens abaixo"':g.qty?'disabled title="Conclui sozinha quando chegar ao total"':''} aria-label="Concluir meta">`;
   const st=manage&&stats(g);
   const due=!manage&&!isRec(g)?dueOf(g):null;
@@ -390,12 +400,22 @@ function goalHtml(g,manage){
   const showSubs=g.multi||(manage&&!g.qty);
   return `<li class="goal${d?' done':''}" data-id="${g.id}">
 <div class="row">${mark}${textCell(g.id,g.text,'meta')}${tag}<button class="x" data-a="del" aria-label="Apagar meta">×</button></div>
-${showSubs?`<ul class="subs">${g.subs.map(s=>`<li class="sub${!manage&&s.done?' done':''}" data-s="${s.id}"><div class="row">${manage?'<span class="ico">•</span>':`<input type="checkbox" class="ck" data-a="subToggle" ${s.done?'checked':''} aria-label="Concluir item">`}${textCell(s.id,s.text,'item')}<button class="x" data-a="subDel" aria-label="Apagar item">×</button></div></li>`).join('')}
-<li>${addingSub===g.id?`<form data-a="subAdd"><input type="text" placeholder="Novo item… (Enter adiciona, Esc fecha)" aria-label="Novo item" autocomplete="off"><button class="btn alt" type="submit">Adicionar</button></form>`:`<button class="addsub" data-a="openSub" aria-label="Adicionar item" title="Adicionar item">${manage&&!g.subs.length?'+ Submetas':'+'}</button>`}</li></ul>`:''}
+${showSubs?`<ul class="subs">${g.subs.map(s=>`<li class="sub${!manage&&subDone(s)?' done':''}" data-s="${s.id}"><div class="row">${manage?'<span class="ico">•</span>':`<input type="checkbox" class="ck" data-a="subToggle" ${subDone(s)?'checked':''} ${s.qty?'disabled title="Conclui sozinha quando chegar ao total"':''} aria-label="Concluir item">`}${textCell(s.id,s.text,'item')}${manage&&s.qty?`<span class="tag">${fmtQ(s.qty.target,s.qty.unit)}${isMoney(s.qty.unit)?'':' '+esc(s.qty.unit)}</span>`:''}<button class="x" data-a="subDel" aria-label="Apagar item">×</button></div>${s.qty&&!manage?qtyHtml(s):''}</li>`).join('')}
+<li>${addingSub===g.id?`<form data-a="subAdd"><input type="text" placeholder="Nova etapa…" aria-label="Nova etapa" autocomplete="off"><button type="button" class="qt" data-a="qt" aria-pressed="false" aria-label="Etapa com quantidade" title="Etapa com quantidade">Qtd.</button><button class="btn alt" type="submit">Adicionar</button>${SQ}</form>`:`<button class="addsub" data-a="openSub" aria-label="Adicionar item" title="Adicionar item">${manage&&!g.subs.length?'+ Submetas':'+'}</button>`}</li></ul>`:''}
 ${g.qty&&!manage?qtyHtml(g):''}
 </li>`;
 }
 // barra de progresso + registros (+500, +1 livro...) + campo para somar
+const SQ='<div class="sq" hidden>Chegar a <input type="text" class="sqT" inputmode="decimal" placeholder="10000" aria-label="Quantidade da etapa" autocomplete="off"><input type="text" class="sqU" placeholder="reais, livros…" aria-label="Unidade da etapa" autocomplete="off"></div>';
+// liga/desliga a quantidade de uma etapa (na criação e no "+" da lista)
+function flipQt(b){const box=b.closest('li').querySelector('.sq'),on=box.hidden;box.hidden=!on;b.setAttribute('aria-pressed',on);if(on)box.querySelector('.sqT').focus()}
+// lê a etapa digitada: devolve null (e avisa) se a quantidade estiver ligada sem número
+function readStep(box,text,warn){
+  const s={id:uid(),text,done:false},q=box.querySelector('.sq');
+  if(!q.hidden){s.qty=newQty(q.querySelector('.sqT').value,q.querySelector('.sqU').value);if(!s.qty){q.querySelector('.sqT').focus();warn('Diga a quantidade de "'+text+'" (ex.: 10000 ou 10k).');return null}}
+  return s;
+}
+// g pode ser uma meta ou uma etapa com quantidade
 function qtyHtml(g){
   const q=g.qty,u=q.unit,pc=Math.min(100,q.target>0?qSum(g)/q.target*100:0);
   const all=(q.entries||[]).slice().reverse(),show=openLog.has(g.id)?all:all.slice(0,3);
@@ -422,7 +442,7 @@ function render(){
   $('pendTxt').textContent=`${pn} ${pn===1?'meta não concluída':'metas não concluídas'} ${pend.every(p=>p.end===yesterday())?'ontem':'no prazo'}`;
   $('pendAct').textContent=pendOpen?'Fechar':'Ver';$('pendBar').setAttribute('aria-expanded',pendOpen);$('pend').hidden=!pendOpen;
   const T=today(),tm=ds(addDays(new Date(),1)),wk=endOf('semana');
-  $('pend').innerHTML=pend.map(({g,v,label,rec})=>{const sd=v.subs.filter(s=>s.done).length;return `<li class="pitem" data-id="${g.id}"${rec?` data-rec="${rec}"`:''}>
+  $('pend').innerHTML=pend.map(({g,v,label,rec})=>{const sd=v.subs.filter(subDone).length;return `<li class="pitem" data-id="${g.id}"${rec?` data-rec="${rec}"`:''}>
 <div class="row"><span class="t">${esc(g.text)}</span><span class="tag">${esc(label)}${g.multi?` · ${sd}/${v.subs.length}`:''}${g.qty?' · '+qTag(v):''}</span></div>
 ${renewing!==g.id?`<div class="pacts"><button class="btn alt" data-a="askRenew">Renovar</button><button class="linkbtn" data-a="drop">Cancelar meta</button></div></li>`:`<div class="pacts"><span class="lbl">Renovar até:</span><button class="btn" data-a="renew" data-d="${T}">Hoje</button><button class="btn alt" data-a="renew" data-d="${tm}">Amanhã</button>${wk>tm?`<button class="btn alt" data-a="renew" data-d="${wk}">Fim da semana</button>`:''}<span class="opt"><input type="date" min="${T}" aria-label="Outra data"><button class="btn alt" data-a="renewPick">OK</button></span><button class="linkbtn" data-a="askBack">Voltar</button></div></li>`}`}).join('');
   const empty=manage?'Nenhuma meta que se repete ainda. Ao criar uma meta, ative &quot;Repetir&quot;.':'Nenhuma meta aqui ainda. Toque no + para criar a primeira.';
@@ -436,8 +456,9 @@ function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTime
 
 
 // --- caixa de criação ---
-let rep=false,shareSel=new Set();
-function subRow(v=''){const li=document.createElement('li');li.className='sub';li.innerHTML='<div class="row"><span class="ck ghost"></span><input type="text" placeholder="Submeta…" aria-label="Submeta" autocomplete="off"><button class="x" type="button" data-a="rmNew" aria-label="Remover submeta">×</button></div>';li.querySelector('input').value=v;$('newSubs').append(li);return li.querySelector('input')}
+let rep=false,qtyOn=false,shareSel=new Set();
+function setQty(on){qtyOn=on;$('tQty').setAttribute('aria-pressed',on);$('qtyOpts').hidden=!on}
+function subRow(v=''){const li=document.createElement('li');li.className='sub';li.innerHTML='<div class="row"><span class="ck ghost"></span><input type="text" class="st" placeholder="Etapa…" aria-label="Etapa" autocomplete="off"><button type="button" class="qt" data-a="qt" aria-pressed="false" aria-label="Etapa com quantidade" title="Etapa com quantidade">Qtd.</button><button class="x" type="button" data-a="rmNew" aria-label="Remover etapa">×</button></div>'+SQ;li.querySelector('input').value=v;$('newSubs').append(li);return li.querySelector('input')}
 function hint(t,err){$('hint').textContent=t;$('hint').className=err?'err':''}
 function setRType(t){rType=t;$('recType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===t));$('rWeek').hidden=t!=='week';$('rMonth').hidden=t!=='month';$('rRange').hidden=t!=='range'}
 function drawDays(){$('rWeek').innerHTML=WD.map(w=>`<button type="button" data-d="${w.d}" aria-pressed="${rDays.has(w.d)}">${w.n}</button>`).join('')}
@@ -448,13 +469,13 @@ function setShare(on){$('tShare').setAttribute('aria-pressed',on);$('shareOpts')
 function openComposer(m){
   closeMenu();document.body.classList.add('composing');
   mode=m;$('add').hidden=false;$('veil').hidden=false;$('toast').hidden=true;$('newSubs').innerHTML='';
-  $('qtyOpts').hidden=m!=='qty';$('qTarget').value='';$('qUnit').value='';
+  setQty(false);$('tQty').hidden=m==='multi';$('qTarget').value='';$('qUnit').value='';
   $('dueDate').value=endOf(['dia','semana','mes','ano'].includes(tab)?tab:'dia');$('dueDate').min=today();dueUI();
   const t=new Date();rDays=new Set([t.getDay()]);drawDays();setRType(tab==='semana'?'weekly':tab==='mes'?'monthly':'week');
   $('mFrom').value=1;$('mTo').value=15;$('dFrom').value=ds(t);$('dTo').value=ds(addDays(t,14));
   setRep(tab==='freq');shareSel=new Set();setShare(false);$('tShare').hidden=!others().length;
-  $('newText').placeholder=m==='multi'?'Meta principal…':m==='qty'?'Ex.: Juntar dinheiro, Ler livros…':'Nova meta…';
-  hint(m==='simple'?'Enter salva, Esc cancela':m==='qty'?'Depois você vai somando o que já fez.':'Enter passa para a próxima submeta');
+  $('newText').placeholder=m==='multi'?'Meta principal…':'Nova meta…';
+  hint(m==='simple'?'Enter salva, Esc cancela':'Enter passa para a próxima etapa. Toque em Qtd. se ela tiver quantidade.');
   if(m==='multi')subRow();
   $('newText').focus();
 }
@@ -465,6 +486,7 @@ function dueUI(){
 }
 $('dueChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('dueDate').value=endOf(b.dataset.q);dueUI()});
 $('dueDate').addEventListener('input',dueUI);$('dueDate').addEventListener('change',dueUI);
+$('tQty').addEventListener('click',()=>{setQty(!qtyOn);if(qtyOn)$('qTarget').focus()});
 $('tRep').addEventListener('click',()=>setRep(!rep));
 $('tShare').addEventListener('click',()=>setShare($('shareOpts').hidden));
 $('sPeople').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const id=b.dataset.p;shareSel.has(id)?shareSel.delete(id):shareSel.add(id);b.setAttribute('aria-pressed',shareSel.has(id))});
@@ -485,13 +507,14 @@ $('rWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('add').addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeComposer();return}
   if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
-  const subs=[...$('newSubs').querySelectorAll('input')];
+  const subs=[...$('newSubs').querySelectorAll('.st')];
   if(e.target===$('newText')){if(mode==='multi'){e.preventDefault();(subs[0]||subRow()).focus()}return}
-  const i=subs.indexOf(e.target);if(i<0)return;e.preventDefault();
-  if(!e.target.value.trim()){$('add').requestSubmit();return}
+  const box=e.target.closest('#newSubs > li');if(!box)return;e.preventDefault();
+  const i=subs.indexOf(box.querySelector('.st'));
+  if(!subs[i].value.trim()){$('add').requestSubmit();return}
   (subs[i+1]||subRow()).focus();
 });
-$('add').addEventListener('click',e=>{if(e.target.closest('[data-a=rmNew]')){e.target.closest('li').remove();if(!$('newSubs').children.length)subRow().focus()}});
+$('add').addEventListener('click',e=>{const qb=e.target.closest('[data-a=qt]');if(qb)flipQt(qb);if(e.target.closest('[data-a=rmNew]')){e.target.closest('li').remove();if(!$('newSubs').children.length)subRow().focus()}});
 function buildRule(){
   if(rType==='weekly'||rType==='monthly')return{type:rType};
   if(rType==='week'){if(!rDays.size)return hint('Escolha pelo menos um dia da semana.',1);return{type:'week',days:[...rDays].sort()}}
@@ -500,9 +523,10 @@ function buildRule(){
 }
 $('add').addEventListener('submit',e=>{
   e.preventDefault();const t=$('newText').value.trim();if(!t){$('newText').focus();return}
-  const subs=mode==='multi'?[...$('newSubs').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean).map(s=>({id:uid(),text:s,done:false})):[];
+  const subs=[];
+  if(mode==='multi')for(const li of $('newSubs').children){const x=li.querySelector('.st').value.trim();if(!x)continue;const st=readStep(li,x,m=>hint(m,1));if(!st)return;subs.push(st)}
   let qty=null;
-  if(mode==='qty'){const n=parseNum($('qTarget').value);if(!(n>0)){$('qTarget').focus();return hint('Diga quanto quer alcançar (ex.: 10000 ou 5).',1)}qty={target:n,unit:$('qUnit').value.trim(),entries:[]}}
+  if(qtyOn&&mode==='simple'){qty=newQty($('qTarget').value,$('qUnit').value);if(!qty){$('qTarget').focus();return hint('Diga quanto quer alcançar (ex.: 10000 ou 5).',1)}}
   const share=!$('shareOpts').hidden;
   if(share&&!shareSel.size)return hint('Escolha com quem dividir a meta.',1);
   let g;
@@ -543,16 +567,23 @@ $('list').addEventListener('click',e=>{
   if(a==='startEdit'){const s=el.closest('.sub');editing=s?s.dataset.s:g.id;render()}
   if(a==='due'){editing=null;editingDue=g.id;render()}
   if(a==='openSub'){addingSub=g.id;render();focusSub(g.id)}
-  if(a==='openQty'){addingQty=g.id;addingSub=null;render();const i=document.querySelector(`[data-id="${g.id}"] form[data-a=qAdd] .amt`);if(i){i.focus();i.select()}}
+  if(a==='qt')flipQt(el);
+  if(a==='openQty'){addingQty=qOf(g,el).id;addingSub=null;render();const i=document.querySelector('#list form[data-a=qAdd] .amt');if(i){i.focus();i.select()}}
   if(a==='qCancel'){addingQty=null;render()}
-  if(a==='qMore'){openLog.has(g.id)?openLog.delete(g.id):openLog.add(g.id);render()}
-  if(a==='qDel'){const id=el.closest('.sub').dataset.e;g.qty.entries=g.qty.entries.filter(x=>x.id!==id);save(g);render()}
+  if(a==='qMore'){const id=qOf(g,el).id;openLog.has(id)?openLog.delete(id):openLog.add(id);render()}
+  if(a==='qDel'){const id=el.closest('[data-e]').dataset.e,o=qOf(g,el);o.qty.entries=o.qty.entries.filter(x=>x.id!==id);save(g);render()}
 });
+// dono da quantidade: a etapa em volta do botão ou a própria meta
+function qOf(g,el){const s=el.closest('[data-s]');return s&&g.subs.find(x=>x.id===s.dataset.s)||g}
+const copyQty=q=>({target:q.target,unit:q.unit,entries:q.entries.map(e=>({...e,id:uid()}))});
+// toque no "Qtd." não tira o foco do campo (no iPhone isso fecharia o formulário)
+$('list').addEventListener('pointerdown',e=>{if(e.target.closest('[data-a=qt]'))e.preventDefault()});
+$('list').addEventListener('mousedown',e=>{if(e.target.closest('[data-a=qt]'))e.preventDefault()});
 // passaram do prazo: renovar para uma nova data ou descartar
 function renew(g,y,d){
   if(y){// frequente perdida: vira uma meta comum com o novo prazo, com o que já tinha sido marcado
-    const v=view(g,y),c=mk(g.text,d,g.multi,v.subs.map(s=>({id:uid(),text:s.text,done:s.done})));
-    if(g.qty)c.qty={target:g.qty.target,unit:g.qty.unit,entries:v.qty.entries.map(e=>({...e,id:uid()}))};
+    const v=view(g,y),c=mk(g.text,d,g.multi,v.subs.map(s=>({id:uid(),text:s.text,done:!!s.done,...(s.qty?{qty:copyQty(s.qty)}:{})})));
+    if(g.qty)c.qty=copyQty(v.qty);
     if(g.shared){c.shared=true;c.people=g.people}
     goals[c.id]=c;save(c);g.log={...(g.log||{}),[y]:'moved'};save(g);
   }else{setDue(g,d);save(g)}
@@ -580,14 +611,16 @@ function focusSub(id){const f=document.querySelector(`[data-id="${id}"] form[dat
 $('list').addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.dataset.a==='qAdd'){// somar progresso
-    const g=goals[e.target.closest('.goal').dataset.id];if(!g||!g.qty)return;
+    const g=goals[e.target.closest('.goal').dataset.id];if(!g)return;const o=qOf(g,e.target);if(!o.qty)return;
     const v=parseNum(e.target.querySelector('.amt').value),note=e.target.querySelector('.note').value.trim();
     if(!isFinite(v)||v===0){toast('Digite quanto somar (ex.: 500 ou 1).');e.target.querySelector('.amt').focus();return}
-    const was=isDone(g);g.qty.entries=[...(g.qty.entries||[]),{id:uid(),v,note,at:today()}];addingQty=null;save(g);render();
-    toast(!was&&isDone(g)?'Meta alcançada! Parabéns!':'Somado. Agora: '+qTag(g).replace(/&amp;/g,'&')+'.');return;
+    const was=isDone(view(g)),isStep=o!==g,now=()=>{const w=view(g);return isStep?w.subs.find(x=>x.id===o.id):w},wasQ=qSum(now())>=o.qty.target;
+    o.qty.entries=[...(o.qty.entries||[]),{id:uid(),v,note,at:today()}];addingQty=null;save(g);render();
+    toast(!was&&isDone(view(g))?'Meta alcançada! Parabéns!':isStep&&!wasQ&&subDone(now())?'Etapa concluída!':'Somado. Agora: '+qTag(now()).replace(/&amp;/g,'&')+'.');return;
   }
   const g=goals[e.target.closest('.goal').dataset.id],i=e.target.querySelector('input'),t=i.value.trim();if(!t)return;
-  g.subs.push({id:uid(),text:t,done:false});if(isRec(g))g.multi=true;save(g);render();focusSub(g.id);
+  const st=readStep(e.target,t,toast);if(!st)return;
+  g.subs.push(st);if(isRec(g))g.multi=true;save(g);render();focusSub(g.id);
 });
 function commit(inp){
   if(!editing)return;const li=inp.closest('.goal'),g=goals[li.dataset.id],t=inp.value.trim(),s=inp.closest('.sub');
@@ -603,7 +636,7 @@ $('list').addEventListener('keydown',e=>{
 $('list').addEventListener('focusout',e=>{
   if(e.target.dataset.a==='edit'){commit(e.target);return}
   if(e.target.dataset.a==='dueSet'){commitDue(e.target);return}
-  const f=e.target.closest('form[data-a=subAdd]');if(f&&!e.target.value?.trim()&&!f.contains(e.relatedTarget)){addingSub=null;setTimeout(render)}
+  const f=e.target.closest('form[data-a=subAdd]');if(f&&![...f.querySelectorAll('input')].some(i=>i.value.trim())&&!f.contains(e.relatedTarget)){addingSub=null;setTimeout(render)}
 });
 $('clear').addEventListener('click',()=>{
   const l=tabList(tab).filter(g=>!isRec(g)&&isDone(g));if(!l.length)return toast('Nada concluído para limpar.');
