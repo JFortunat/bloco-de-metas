@@ -10,7 +10,7 @@
 (()=>{
 const {rpc,getJ,setJ,esc,toast,parseNum,uid,ds,parse,addDays,today,MES}=BM;
 const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0');
-const CATS={gasto:['Mercado','Comida','Transporte','Casa','Contas','Saúde','Lazer','Compras','Outros'],ganho:['Salário','Extra','Vendas','Outros']};
+const CATS={gasto:['Mercado','Comida','Transporte','Casa','Contas','Assinaturas','Saúde','Lazer','Compras','Outros'],ganho:['Salário','Extra','Vendas','Outros']};
 const PAGS={pix:'Pix',dinheiro:'Dinheiro',debito:'Débito',credito:'Crédito'};
 let code=null,key=null,it={},pend=new Set(),ready=null,flushing=false,timer=null;
 let tab='resumo',mes=today().slice(0,7),open=new Set(),form=null;
