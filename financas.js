@@ -23,7 +23,15 @@ const mName=m=>MES[+m.slice(5)-1]+(m.slice(0,4)!==today().slice(0,4)?' de '+m.sl
 const dm=d=>d.slice(8)+'/'+d.slice(5,7);
 const money=c=>(c<0?'−':'')+'R$ '+(Math.abs(c)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const cents=s=>{const n=parseNum(s);return isFinite(n)?Math.round(n*100):NaN};
-const inp=c=>c==null?'':(c/100).toFixed(2).replace('.',',');
+const inp=c=>c==null?'':(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+// campos de valor: só números, e a vírgula anda sozinha (5 -> 0,05 -> 0,59 -> 5,90)
+document.addEventListener('input',e=>{
+  const el=e.target;if(!el.matches||!el.matches('.fbox input[data-money]'))return;
+  const colou=e.inputType==='insertFromPaste'?cents(el.value):NaN,dig=el.value.replace(/\D/g,'').slice(0,11);
+  const v=colou>=0?colou:+dig,apagou=/^delete/.test(e.inputType||'');
+  el.value=!dig||(apagou&&!v)?'':inp(v);
+  el.setSelectionRange(el.value.length,el.value.length);
+},true);
 
 // --- consultas ---
 const all=t=>Object.values(it).filter(o=>o&&!o.deleted&&o.t===t);
@@ -206,7 +214,7 @@ function openTx(o,m,tipo){
   tx=o?{orig:o,m,tipo:o.tipo,pag:o.pag||'pix',card:o.card||null,fixo:o.t==='fix'}:{orig:null,m:null,tipo,pag:'pix',card:null,fixo:false};
   const g=tx.tipo==='gasto',date=!o?(mes===T.slice(0,7)?T:mes+'-01'):o.t==='fix'?dayIn(m,o.dia):o.data;
   $('finTx').innerHTML=`<h2>${o?'Editar':'Novo'} ${tx.tipo}</h2>
-<label>Valor${g?' total':''}<input type="text" class="big" id="fV" inputmode="decimal" placeholder="0,00" autocomplete="off" value="${o?inp(o.v):''}"></label>
+<label>Valor${g?' total':''}<input type="text" class="big" id="fV" inputmode="numeric" data-money placeholder="0,00" autocomplete="off" value="${o?inp(o.v):''}"></label>
 <label>Descrição<input type="text" id="fD" placeholder="${g?'Ex.: mercado, aluguel':'Ex.: salário'}" autocomplete="off" value="${o?esc(o.desc):''}"></label>
 <div class="two"><label><span id="fDtL"></span><input type="date" id="fDt" value="${date}"></label>
 <label>Categoria<select id="fC">${CATS[tx.tipo].map(c=>`<option${(o?o.cat:'Outros')===c?' selected':''}>${c}</option>`).join('')}</select></label></div>
@@ -307,7 +315,7 @@ ${x.fechou?`<p class="info">${x.ok?'Valor conferido:':'O app somou:'}</p><div cl
 ${x.itens.length?`<details><summary class="info">Ver ${x.itens.length} ${x.itens.length===1?'lançamento':'lançamentos'}</summary><div class="fitens">${x.itens.map(i=>`<div class="frow"><span>${esc(nameOf(i.o))}<small>${dm(i.date)}${i.label?' · '+i.label:''}</small></span><b>${money(i.v)}</b></div>`).join('')}</div></details>`:''}
 <p class="info">${x.ok?'Para corrigir, coloque o valor real.':'Compare com o aplicativo do cartão. Está certo?'}</p>
 <div class="acts"><button type="button" class="btn" data-x="certo">${x.ok?'Usar a soma do app ('+money(x.soma)+')':'Está certo'}</button><button type="button" class="btn alt" data-x="real">Colocar valor real</button></div>
-<label id="ftR" hidden>Valor real da fatura<input type="text" class="big" id="ftV" inputmode="decimal" autocomplete="off" value="${inp(x.v)}"></label>`:''}
+<label id="ftR" hidden>Valor real da fatura<input type="text" class="big" id="ftV" inputmode="numeric" data-money autocomplete="off" value="${inp(x.v)}"></label>`:''}
 <div class="two" id="ftD"${x.fechou?' hidden':''}><label>Fecha em<input type="date" id="ftF" value="${x.fecha}"></label><label>Vence em<input type="date" id="ftE" value="${x.vence}"></label></div>
 <p class="info err"></p>
 <div class="acts"><button class="btn" type="submit" id="ftS"${x.fechou?' hidden':''}>Salvar</button>${x.fechou?'<button type="button" class="linkbtn" data-x="datas">Mudar datas</button>':''}<button class="btn alt" type="button" data-x="close">Fechar</button></div>`;
@@ -335,7 +343,7 @@ const addPay=(o,v,data)=>save({...o,pays:[...(o.pays||[]),{id:uid(),v,data}]});
 function openDiv(o){
   dv=o;paying=false;
   $('finDiv').innerHTML=`<h2>${o?'Editar':'Nova'} dívida</h2>
-<label>Valor total<input type="text" class="big" id="dV" inputmode="decimal" placeholder="0,00" autocomplete="off" value="${o?inp(o.v):''}"></label>
+<label>Valor total<input type="text" class="big" id="dV" inputmode="numeric" data-money placeholder="0,00" autocomplete="off" value="${o?inp(o.v):''}"></label>
 <label>Para quem ou do que é<input type="text" id="dD" placeholder="Ex.: empréstimo do banco" autocomplete="off" value="${o?esc(o.desc):''}"></label>
 <label>Prazo para pagamento (opcional)<input type="date" id="dP" value="${o?o.prazo:''}"></label>
 <p class="info">Sem data, a dívida fica com prazo indefinido.</p>
@@ -346,7 +354,7 @@ function openDiv(o){
 function openPay(o){
   dv=o;paying=true;
   $('finDiv').innerHTML=`<h2>Pagamento: ${esc(o.desc)}</h2><p class="info">Falta ${money(falta(o))}. Pode pagar tudo ou só uma parte.</p>
-<label>Quanto pagou<input type="text" class="big" id="dV" inputmode="decimal" autocomplete="off" value="${inp(falta(o))}"></label>
+<label>Quanto pagou<input type="text" class="big" id="dV" inputmode="numeric" data-money autocomplete="off" value="${inp(falta(o))}"></label>
 <label>Data do pagamento<input type="date" id="dP" max="${today()}" value="${today()}"></label>
 <p class="info err"></p>
 <div class="acts"><button class="btn" type="submit">Salvar</button><button class="btn alt" type="button" data-x="close">Cancelar</button></div>`;
@@ -381,9 +389,9 @@ function openCx(o){
   $('finCx').innerHTML=`<h2>${o?'Editar caixinha':'Nova caixinha'}</h2>
 ${o?'':`<div class="chips">${IDEIAS.map(n=>chip('ideia',n,n,false)).join('')}</div>`}
 <label>Nome<input type="text" id="xN" placeholder="Ex.: viajar para a praia" autocomplete="off" value="${o?esc(o.nome):''}"></label>
-<label>Quanto quer juntar (opcional)<input type="text" class="big" id="xA" inputmode="decimal" placeholder="0,00" autocomplete="off" value="${o?inp(o.alvo):''}"></label>
+<label>Quanto quer juntar (opcional)<input type="text" class="big" id="xA" inputmode="numeric" data-money placeholder="0,00" autocomplete="off" value="${o?inp(o.alvo):''}"></label>
 <div class="two"><label>Até quando (opcional)<input type="date" id="xP" value="${o&&o.prazo||''}"></label>
-${o?'':'<label>Já tem guardado<input type="text" id="xT" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>'}</div>
+${o?'':'<label>Já tem guardado<input type="text" id="xT" inputmode="numeric" data-money placeholder="0,00" autocomplete="off"></label>'}</div>
 ${!o&&boxOk!==false&&ready!==false&&BM.me()&&BM.others().length?'<div><button type="button" class="tgl" id="xJ" data-x="junto">Caixinha conjunta</button><div id="xW"></div></div>':''}${o&&o.shared?`<p class="info">Conjunta com ${esc(comQuem(o))}. O que mudar aqui muda para todos.</p>`:''}
 <p class="info err"></p>
 <div class="acts"><button class="btn" type="submit">Salvar</button><button class="btn alt" type="button" data-x="close">Cancelar</button>${o?delBtn(o.shared?'Apagar para todos':'Apagar caixinha'):''}</div>`;
@@ -392,7 +400,7 @@ ${!o&&boxOk!==false&&ready!==false&&BM.me()&&BM.others().length?'<div><button ty
 function openMov(o,m){
   cx=o;mv=m;const t=tem(o);
   $('finCx').innerHTML=`<h2>${{g:'Guardar em',r:'Retirar de',a:'Corrigir saldo:'}[m]} ${esc(o.nome)}</h2><p class="info">Tem ${money(t)} guardado.${m==='a'?' Use quando o dinheiro rendeu ou o valor mudou. Não conta como dinheiro guardado no mês.':''}</p>
-<label>${{g:'Quanto vai guardar',r:'Quanto vai retirar',a:'Quanto tem de verdade'}[m]}<input type="text" class="big" id="xV" inputmode="decimal" placeholder="0,00" autocomplete="off" value="${m==='a'?inp(t):''}"></label>
+<label>${{g:'Quanto vai guardar',r:'Quanto vai retirar',a:'Quanto tem de verdade'}[m]}<input type="text" class="big" id="xV" inputmode="numeric" data-money placeholder="0,00" autocomplete="off" value="${m==='a'?inp(t):''}"></label>
 <label>Data<input type="date" id="xD" max="${today()}" value="${today()}"></label>
 <p class="info err"></p>
 <div class="acts"><button class="btn" type="submit">Salvar</button><button class="btn alt" type="button" data-x="close">Cancelar</button></div>`;
