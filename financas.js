@@ -3,7 +3,7 @@
 //   card {nome,fecha,vence,desde,arq}          cartão: dia que fecha e dia que vence
 //   tx   {tipo,v,desc,cat,data,pag,card,parc,ag,pago}   gasto ou ganho único (v = valor total)
 //   fix  {tipo,v,desc,cat,dia,pag,card,inicio,fim,pagos}  repete todo mês, de inicio a fim (AAAA-MM)
-//   div  {desc,v,prazo,pays:[{id,v,data}]}      dívida com prazo e pagamentos feitos
+//   div  {desc,v,prazo,pays:[{id,v,data}]}      dívida e pagamentos feitos; prazo '' = indefinido
 //   cx   {nome,alvo,prazo,movs:[{id,v,data,tp}]}  caixinha; v negativo = retirada; tp 'ini' (já tinha) e 'aj' (correção) não contam no mês
 //        conjunta: shared, people:[uuid]; cada movimento vira um item cxm {cx,v,data,tp,por} (assim ninguém apaga o do outro)
 //   fat  {card,k,fecha,vence,real,ok,paga}     fatura; k = mês em que fecha (AAAA-MM)
@@ -75,10 +75,10 @@ function month(M){
     (f.tipo==='ganho'?h:g).push({kind:'fix',o:f,v:f.v,date:dayIn(M,f.dia),m:M,paid:!!(f.pagos||{})[M],bill:true});
   }
   for(const c of all('card'))for(let n=-2;n<1;n++){const x=fatura(c,addM(M,n));if(x.vence.slice(0,7)===M&&x.v)g.push({kind:'fat',x,v:x.v,date:x.vence,paid:x.paga,bill:true})}
-  // dívida: cada pagamento pesa no mês em que foi feito; o que falta pesa no mês do prazo (ou no atual, se já venceu)
+  // dívida: cada pagamento pesa no mês em que foi feito; o que falta pesa no mês do prazo (ou no atual, se já venceu); sem prazo, não pesa em mês nenhum
   for(const o of all('div')){
     for(const p of o.pays||[])if(p.data.slice(0,7)===M)g.push({kind:'dpay',o,v:p.v,date:p.data,paid:true,bill:false});
-    const f=falta(o),now=today().slice(0,7),pz=o.prazo.slice(0,7);if(f&&(pz<now?now:pz)===M)g.push({kind:'div',o,v:f,date:o.prazo,paid:false,bill:true});
+    const f=falta(o),now=today().slice(0,7),pz=o.prazo.slice(0,7);if(f&&pz&&(pz<now?now:pz)===M)g.push({kind:'div',o,v:f,date:o.prazo,paid:false,bill:true});
   }
   const by=(a,b)=>a.date.localeCompare(b.date),sum=l=>l.reduce((a,e)=>a+e.v,0);
   g.sort(by);h.sort(by);return{g,h,gastos:sum(g),ganhos:sum(h),saldo:sum(h)-sum(g),guard:all('cx').reduce((a,o)=>a+movs(o).reduce((x,m)=>x+(!m.tp&&meu(o,m)&&m.data.slice(0,7)===M?m.v:0),0),0)};
@@ -123,11 +123,11 @@ function cartoes(){
   }).join('');
 }
 function dividas(){
-  const T=today(),l=all('div').sort((a,b)=>!falta(a)-!falta(b)||a.prazo.localeCompare(b.prazo)),tot=l.reduce((a,o)=>a+falta(o),0);
+  const T=today(),l=all('div').sort((a,b)=>!falta(a)-!falta(b)||!a.prazo-!b.prazo||a.prazo.localeCompare(b.prazo)),tot=l.reduce((a,o)=>a+falta(o),0);
   if(!l.length)return'<p class="empty">Nenhuma dívida. Toque no + e escolha Dívida.</p>';
   return`<h2>${tot?'Falta pagar no total':'Todas as dívidas quitadas'}</h2>${tot?`<div class="saldo">${money(tot)}</div>`:''}`+l.map(o=>{
-    const f=falta(o),p=pago(o),late=f&&o.prazo<T,n=diffM(T.slice(0,7),o.prazo.slice(0,7))+1,op=open.has(o.id);
-    const st=!f?'quitada':(late?'venceu ':o.prazo===T?'vence hoje, ':'pagar até ')+dm(o.prazo)+(o.prazo.slice(0,4)!==T.slice(0,4)?'/'+o.prazo.slice(0,4):'');
+    const f=falta(o),p=pago(o),late=f&&o.prazo&&o.prazo<T,n=o.prazo?diffM(T.slice(0,7),o.prazo.slice(0,7))+1:0,op=open.has(o.id);
+    const st=!f?'quitada':!o.prazo?'sem prazo definido':(late?'venceu ':o.prazo===T?'vence hoje, ':'pagar até ')+dm(o.prazo)+(o.prazo.slice(0,4)!==T.slice(0,4)?'/'+o.prazo.slice(0,4):'');
     return`<div class="divida"><button type="button" class="frow" data-f="open" data-id="${o.id}" aria-expanded="${op}"><span>${esc(o.desc)}<small class="${late?'neg':''}">${st}${p&&f?` · pago ${money(p)} de ${money(o.v)}`:''}</small></span><b>${money(f||o.v)}</b></button><div class="bar"><i style="width:${Math.min(100,p/o.v*100)}%"></i></div>
 ${op?`<div class="fitens">${f&&!late&&n>1?`<p class="fnote">Para quitar no prazo: ${money(Math.ceil(f/n))} por mês, em ${n} meses.</p>`:''}${(o.pays||[]).map(x=>`<div class="frow"><span>Pagamento<small>${dm(x.data)}</small></span><b>${money(x.v)}</b><button type="button" class="linkbtn" data-f="delpay" data-id="${o.id}" data-p="${x.id}" aria-label="Apagar pagamento">Apagar</button></div>`).join('')}<div class="acts">${f?`<button type="button" class="btn" data-f="pay" data-id="${o.id}">Registrar pagamento</button>`:''}<button type="button" class="btn alt" data-f="div" data-id="${o.id}">Editar</button></div></div>`:''}</div>`}).join('');
 }
@@ -337,7 +337,8 @@ function openDiv(o){
   $('finDiv').innerHTML=`<h2>${o?'Editar':'Nova'} dívida</h2>
 <label>Valor total<input type="text" class="big" id="dV" inputmode="decimal" placeholder="0,00" autocomplete="off" value="${o?inp(o.v):''}"></label>
 <label>Para quem ou do que é<input type="text" id="dD" placeholder="Ex.: empréstimo do banco" autocomplete="off" value="${o?esc(o.desc):''}"></label>
-<label>Prazo para pagamento<input type="date" id="dP" value="${o?o.prazo:''}"></label>
+<label>Prazo para pagamento (opcional)<input type="date" id="dP" value="${o?o.prazo:''}"></label>
+<p class="info">Sem data, a dívida fica com prazo indefinido.</p>
 <p class="info err"></p>
 <div class="acts"><button class="btn" type="submit">Salvar</button><button class="btn alt" type="button" data-x="close">Cancelar</button>${o?delBtn('Apagar dívida'):''}</div>`;
   show('div');if(!o)$('dV').focus();
@@ -362,7 +363,6 @@ $('finDiv').addEventListener('submit',e=>{
   }
   const desc=$('dD').value.trim();
   if(!desc)return err('finDiv','Escreva para quem ou do que é a dívida.',$('dD'));
-  if(!p)return err('finDiv','Escolha o prazo.',$('dP'));
   if(dv&&v<pago(dv))return err('finDiv','Você já pagou '+money(pago(dv))+', o total não pode ser menor.',$('dV'));
   save(dv?{...dv,v,desc,prazo:p}:{id:uid(),t:'div',v,desc,prazo:p,pays:[],created:Date.now()});
   tab='dividas';closeForm();toast(dv?'Dívida alterada.':'Dívida adicionada.');
